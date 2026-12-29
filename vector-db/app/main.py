@@ -5,18 +5,25 @@ from typing import Any, Literal
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.config import settings
+from app.vector_db.supabase_store import SupabaseVectorStoreError
 from app.vector_db.vector_store import vector_store
 
 app = FastAPI(
     title="Ziv Think Vector Database Service",
     version="1.0.0",
-    description="Standalone persistent local Vector Database microservice (FAISS / NumPy float32).",
+    description="Standalone persistent Vector Database microservice (Supabase pgvector / FAISS / NumPy float32).",
     docs_url="/docs",
     redoc_url="/redoc",
 )
+
+
+@app.exception_handler(SupabaseVectorStoreError)
+async def supabase_store_error_handler(_request: Request, exc: SupabaseVectorStoreError) -> JSONResponse:
+    return JSONResponse(status_code=502, content={"detail": str(exc)})
 
 app.add_middleware(
     CORSMiddleware,

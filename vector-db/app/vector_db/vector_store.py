@@ -13,6 +13,7 @@ from app.vector_db.index_manager import IndexManager, MetricType
 from app.vector_db.metadata_manager import MetadataManager
 from app.vector_db.persistence import VectorPersistence
 from app.vector_db.similarity_search import run_similarity_search
+from app.vector_db.supabase_store import SupabaseVectorStore
 
 DEFAULT_INDEX_DIR = (
     Path(settings.vector_index_dir)
@@ -132,4 +133,15 @@ class LocalVectorStore:
         }
 
 
-vector_store = LocalVectorStore()
+def build_vector_store() -> LocalVectorStore | SupabaseVectorStore:
+    supa_key = settings.supabase_key()
+    if settings.vector_storage_backend != "local" and settings.supabase_url and supa_key:
+        return SupabaseVectorStore(
+            supabase_url=settings.supabase_url,
+            supabase_key=supa_key,
+            index_dir=DEFAULT_INDEX_DIR,
+        )
+    return LocalVectorStore()
+
+
+vector_store = build_vector_store()

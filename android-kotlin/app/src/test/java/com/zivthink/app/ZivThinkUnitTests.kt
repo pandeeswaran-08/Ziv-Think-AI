@@ -4,9 +4,12 @@ import com.zivthink.app.data.local.SeedData
 import com.zivthink.app.data.model.AppSettings
 import com.zivthink.app.data.model.AttachmentDto
 import com.zivthink.app.data.model.ChatStreamRequestDto
+import com.zivthink.app.data.model.CloudDocumentDto
+import com.zivthink.app.data.model.CloudWorkspaceItemDto
 import com.zivthink.app.data.model.ExploreArticle
 import com.zivthink.app.data.model.PersistedAppState
 import com.zivthink.app.data.model.ScrapeResponseDto
+import com.zivthink.app.data.remote.CloudSyncClient
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
@@ -47,6 +50,9 @@ class ZivThinkUnitTests {
             "kotlin",
             "jetpack compose",
             "stateflow",
+            "supabase",
+            "pgvector",
+            "postgres",
         )
         val state = SeedData.defaultState()
         val texts = buildList {
@@ -137,5 +143,28 @@ class ZivThinkUnitTests {
         assertTrue(s.biometricLogin)
         assertFalse(s.temporaryChatDefault)
         assertTrue(s.speechSpeed in 0.5f..2.0f)
+    }
+
+    @Test
+    fun cloudSyncModels_decodeAndDegradeSafelyWhenUnconfigured() {
+        val rawDoc = """
+            {"document_id":"doc-99","title":"Guide.pdf","source_type":"upload","chunk_count":4,"preview":"Summary","extra":"ok"}
+        """.trimIndent()
+        val decodedDoc = json.decodeFromString<CloudDocumentDto>(rawDoc)
+        assertEquals("doc-99", decodedDoc.documentId)
+        assertEquals(4, decodedDoc.chunkCount)
+
+        val note = CloudWorkspaceItemDto(
+            id = "note-1",
+            ownerEmail = "user@zivthink.local",
+            title = "Preference",
+            content = "Bilingual replies",
+            category = "memory",
+        )
+        val encodedNote = json.encodeToString(note)
+        assertTrue(encodedNote.contains("\"owner_email\":\"user@zivthink.local\""))
+
+        val unconfigured = CloudSyncClient(cloudUrl = "", cloudKey = "")
+        assertFalse(unconfigured.isConfigured)
     }
 }

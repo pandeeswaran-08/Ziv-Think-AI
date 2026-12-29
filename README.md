@@ -37,7 +37,7 @@ ziv-think/
    - **`ziv-think-db`** (`rootDir: vector-db`, port `$PORT`): standalone Vector DB microservice (`/health`, `/stats`, `/add`, `/add-pages`, `/search`, `/update`, `/delete`, `/reindex`, `/backup`, `/restore`).
    - **`ziv-think-api`** (`rootDir: backend-python`, port `$PORT`): main FastAPI + LangChain + LangGraph + NLP API.
 3. Add environment variables in Render:
-   - On **`ziv-think-db`**: optional `VECTOR_DB_API_KEY` (shared secret). For persistent storage across deploys on Starter+, attach a Render Persistent Disk at `/var/data` and set `VECTOR_INDEX_DIR=/var/data/vector_index`.
+   - On **`ziv-think-db`**: set `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` (after running `vector-db/supabase_schema.sql` once in Supabase SQL Editor for persistent `pgvector` storage on free tier), plus optional `VECTOR_DB_API_KEY`. If not using Postgres/`pgvector`, attach a Render Persistent Disk at `/var/data` and set `VECTOR_INDEX_DIR=/var/data/vector_index`.
    - On **`ziv-think-api`**: set `GEMINI_API_KEY` (and/or `GROQ_API_KEY`, `VOICE_BOT_API_KEY`), set `VECTOR_DB_URL` to your deployed `ziv-think-db` URL (e.g. `https://ziv-think-db.onrender.com`), matching `VECTOR_DB_API_KEY`, and `ALLOWED_ORIGINS` to your Vercel URL.
    *(Tip: Leaving `VECTOR_DB_URL` blank makes `backend-python/` run in embedded single-service mode automatically.)*
 
@@ -85,20 +85,29 @@ npm run dev:frontend
 - **Build Command (Windows 11):**
   ```powershell
   cd android-kotlin
-  gradle --no-daemon :app:assembleDebug
+  gradle --no-daemon testDebugUnitTest :app:assembleDebug
   ```
-- Open `android-kotlin/` in **Android Studio** to run on an Android device or emulator (`minSdk 26`, `targetSdk 35`). For production, update `API_BASE_URL` in `android-kotlin/app/build.gradle.kts` to your Render HTTPS URL.
+- Open `android-kotlin/` in **Android Studio** to run on an Android device or emulator (`minSdk 26`, `targetSdk 35`). Put `ZIV_SUPABASE_URL` and `ZIV_SUPABASE_KEY` in `android-kotlin/local.properties` (git-ignored) and update `API_BASE_URL` in `android-kotlin/app/build.gradle.kts` to your Render HTTPS URL before shipping.
 
 ---
 
 ## Verification Tests
 
 ```powershell
+# Standalone Vector DB service + Supabase pgvector adapter tests
+backend-python\.venv\Scripts\python.exe vector-db\test_vector_service.py
+
+# Split Backend <-> Vector DB end-to-end integration tests
+backend-python\.venv\Scripts\python.exe backend-python\test_split_integration.py
+
 # Vector DB, loaders, Hybrid RAG & FastAPI endpoint tests
 backend-python\.venv\Scripts\python.exe backend-python\test_vector_db.py
 
 # Lightweight NLP module tests
 backend-python\.venv\Scripts\python.exe backend-python\test_nlp.py
+
+# Android unit tests
+gradle --no-daemon -p android-kotlin testDebugUnitTest
 
 # Frontend TypeScript check & production build
 npm run lint:frontend

@@ -253,6 +253,7 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
                                 onMoveFile = { id, folderId -> viewModel.moveFileToFolder(id, folderId) },
                                 onDeleteFile = { viewModel.deleteFile(it) },
                                 onAskZiv = { viewModel.askZivAboutFile(it) },
+                                onSyncCloud = { viewModel.syncCloudWorkspace(silent = false) },
                             )
                             AppScreen.SETTINGS -> ProfileSettingsScreen(
                                 state = state,
@@ -279,6 +280,7 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
                                 onRemoveMemory = { viewModel.removeSavedMemory(it) },
                                 onSwitchAccount = { name, email -> viewModel.signOutAndResetSession(name, email) },
                                 onShowToast = { viewModel.showToast(it) },
+                                onSyncCloud = { viewModel.syncCloudWorkspace(silent = false) },
                             )
                         }
                     }

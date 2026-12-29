@@ -5,6 +5,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.zivthink.app.data.local.PreferencesStore
 import com.zivthink.app.data.model.*
+import com.zivthink.app.data.remote.CloudSyncClient
 import com.zivthink.app.data.remote.ZivApiClient
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -42,6 +43,8 @@ data class ZivUiState(
     val toastMessage: String? = null,
     val backendReachable: Boolean? = null,
     val isScrapingUrl: Boolean = false,
+    val cloudSyncReachable: Boolean? = null,
+    val isSyncingCloud: Boolean = false,
 ) {
     val activeThread: ChatThread?
         get() = threads.firstOrNull { it.id == activeThreadId }
@@ -50,6 +53,7 @@ data class ZivUiState(
 class ZivViewModel(application: Application) : AndroidViewModel(application) {
     private val store = PreferencesStore(application)
     private val api = ZivApiClient()
+    private val cloud = CloudSyncClient()
     private var streamJob: Job? = null
     private var toastJob: Job? = null
 
@@ -81,6 +85,70 @@ class ZivViewModel(application: Application) : AndroidViewModel(application) {
     init {
         refreshBackendStatus()
         refreshExploreArticles()
+        syncCloudWorkspace(silent = true)
+    }
+
+    fun syncCloudWorkspace(silent: Boolean = false) {
+        if (!cloud.isConfigured) {
+            _uiState.update { it.copy(cloudSyncReachable = false, isSyncingCloud = false) }
+            if (!silent) showToast("Cloud workspace is not configured")
+            return
+        }
+        if (_uiState.value.isSyncingCloud) return
+        _uiState.update { it.copy(isSyncingCloud = true) }
+        viewModelScope.launch {
+            val docsResult = cloud.fetchCloudDocuments()
+            val ownerEmail = _uiState.value.profile.email.trim().lowercase()
+            val notesResult = cloud.fetchWorkspaceItems(ownerEmail)
+
+            if (docsResult.isSuccess || notesResult.isSuccess) {
+                val remoteDocs = docsResult.getOrNull().orEmpty()
+                val remoteNotes = notesResult.getOrNull().orEmpty()
+                _uiState.update { state ->
+                    val existingIds = state.files.map { it.id }.toSet()
+                    val existingNames = state.files.map { it.name.lowercase() }.toSet()
+                    val mappedRemoteFiles = remoteDocs
+                        .filter { it.documentId !in existingIds && it.title.lowercase() !in existingNames }
+                        .mapIndexed { idx, doc ->
+                            val ext = doc.title.substringAfterLast('.', "DOC").uppercase().take(6)
+                            LibraryFile(
+                                id = doc.documentId,
+                                name = doc.title,
+                                type = ext,
+                                size = "${doc.chunkCount.coerceAtLeast(1)} parts",
+                                date = todayShort(),
+                                order = state.files.size + idx,
+                                category = DocCategory.DOCUMENTS,
+                                source = "Cloud",
+                                previewText = doc.preview.ifBlank { "Indexed cloud library document (${doc.chunkCount} sections)." },
+                            )
+                        }
+
+                    val existingMemories = state.settings.savedMemories
+                    val mergedMemories = (existingMemories + remoteNotes.map { it.content })
+                        .filter { it.isNotBlank() }
+                        .distinct()
+                        .take(30)
+
+                    state.copy(
+                        files = state.files + mappedRemoteFiles,
+                        settings = state.settings.copy(savedMemories = mergedMemories),
+                        cloudSyncReachable = true,
+                        isSyncingCloud = false,
+                    )
+                }
+                persist()
+                if (!silent) {
+                    val syncedCount = docsResult.getOrNull()?.size ?: 0
+                    showToast("Cloud library synced ($syncedCount items)")
+                }
+            } else {
+                _uiState.update { it.copy(cloudSyncReachable = false, isSyncingCloud = false) }
+                if (!silent) {
+                    showToast("Cloud workspace unreachable")
+                }
+            }
+        }
     }
 
     fun refreshBackendStatus() {
@@ -738,6 +806,21 @@ class ZivViewModel(application: Application) : AndroidViewModel(application) {
         updateSettings { s ->
             if (s.savedMemories.any { it.equals(clean, ignoreCase = true) }) s
             else s.copy(savedMemories = listOf(clean) + s.savedMemories)
+        }
+        if (cloud.isConfigured) {
+            val email = _uiState.value.profile.email.trim().lowercase()
+            val noteId = "mem-${UUID.randomUUID().toString().take(8)}"
+            viewModelScope.launch {
+                cloud.upsertWorkspaceItem(
+                    CloudWorkspaceItemDto(
+                        id = noteId,
+                        ownerEmail = email,
+                        title = clean.take(48),
+                        content = clean,
+                        category = "memory",
+                    ),
+                )
+            }
         }
         showToast("Preference saved")
     }

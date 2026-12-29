@@ -42,6 +42,7 @@ fun DocumentLibraryScreen(
     onMoveFile: (String, String?) -> Unit,
     onDeleteFile: (String) -> Unit,
     onAskZiv: (LibraryFile) -> Unit,
+    onSyncCloud: () -> Unit = {},
 ) {
     val colors = LocalZivColors.current
     var query by remember { mutableStateOf("") }
@@ -132,6 +133,16 @@ fun DocumentLibraryScreen(
                                 )
                             }
                         }
+                    }
+                    IconButton(
+                        onClick = onSyncCloud,
+                        enabled = !state.isSyncingCloud,
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.CloudSync,
+                            contentDescription = "Sync Cloud Library",
+                            tint = if (state.cloudSyncReachable == true) colors.accent else colors.textPrimary,
+                        )
                     }
                     IconButton(onClick = { showImportUrl = true }) {
                         Icon(Icons.Outlined.Link, "Import URL", tint = colors.accent)

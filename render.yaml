@@ -14,6 +14,12 @@ services:
         value: 3.11.11
       - key: APP_ENV
         value: production
+      - key: VECTOR_STORAGE_BACKEND
+        value: auto
+      - key: SUPABASE_URL
+        sync: false # e.g. https://izhgixcbwhszgnkilanx.supabase.co (run vector-db/supabase_schema.sql first)
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
       - key: VECTOR_DB_API_KEY
         sync: false
       - key: VECTOR_USE_TRANSFORMER

@@ -70,6 +70,7 @@ fun ProfileSettingsScreen(
     onRemoveMemory: (String) -> Unit,
     onSwitchAccount: (String, String) -> Unit,
     onShowToast: (String) -> Unit,
+    onSyncCloud: () -> Unit = {},
 ) {
     val colors = LocalZivColors.current
     var selectedCategory by remember { mutableStateOf<String?>(null) }
@@ -317,6 +318,17 @@ fun ProfileSettingsScreen(
                                         SettingToggleRow("Remember my preferences", state.settings.referenceMemories) { v ->
                                             onUpdateSettings { it.copy(referenceMemories = v) }
                                         }
+                                        HorizontalDivider(color = colors.borderSubtle)
+                                        AccountActionRow(
+                                            icon = Icons.Outlined.CloudSync,
+                                            title = "Cloud workspace sync",
+                                            subtitle = when {
+                                                state.isSyncingCloud -> "Syncing library & preferences..."
+                                                state.cloudSyncReachable == true -> "Connected · Tap to refresh"
+                                                else -> "Sync saved preferences & files"
+                                            },
+                                            onClick = onSyncCloud,
+                                        )
                                         HorizontalDivider(color = colors.borderSubtle)
                                         AccountActionRow(
                                             icon = Icons.Outlined.IosShare,

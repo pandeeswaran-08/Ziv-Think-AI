@@ -261,3 +261,25 @@ sealed interface StreamEvent {
     data class Done(val durationSec: Double, val thoughtSummary: String?) : StreamEvent
     data class Error(val message: String) : StreamEvent
 }
+
+@Serializable
+data class CloudDocumentDto(
+    @SerialName("document_id") val documentId: String,
+    val title: String,
+    @SerialName("source_type") val sourceType: String = "upload",
+    @SerialName("source_url") val sourceUrl: String? = null,
+    @SerialName("chunk_count") val chunkCount: Int = 0,
+    val preview: String = "",
+    @SerialName("created_at") val createdAt: String? = null,
+    @SerialName("updated_at") val updatedAt: String? = null,
+)
+
+@Serializable
+data class CloudWorkspaceItemDto(
+    val id: String,
+    @SerialName("owner_email") val ownerEmail: String,
+    val title: String,
+    val content: String = "",
+    val category: String = "note",
+    @SerialName("updated_at") val updatedAt: String? = null,
+)

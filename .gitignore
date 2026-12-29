@@ -21,3 +21,4 @@ android-kotlin/build/
 !.env.example
 !frontend/.env.example
 !backend-python/.env.example
+!vector-db/.env.example
