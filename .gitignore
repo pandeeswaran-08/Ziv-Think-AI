@@ -11,6 +11,10 @@ frontend/dist/
 coverage/
 .DS_Store
 *.log
+android-kotlin/local.properties
+android-kotlin/.gradle/
+android-kotlin/app/build/
+android-kotlin/build/
 .env*
 !.env.example
 !frontend/.env.example
