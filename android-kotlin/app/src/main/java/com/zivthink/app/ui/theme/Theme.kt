@@ -32,14 +32,14 @@ data class ZivExtendedColors(
 
 val LocalZivColors = staticCompositionLocalOf {
     ZivExtendedColors(
-        canvas = Color(0xFFFFFFFF),
-        surface = Color(0xFFF6F7F9),
-        surfaceMuted = Color(0xFFF0F2F5),
-        borderSubtle = Color(0xFFE5E7EB),
-        textPrimary = Color(0xFF0F172A),
-        textSecondary = Color(0xFF64748B),
-        accent = Color(0xFF2563EB),
-        accentSoft = Color(0xFFEFF6FF),
+        canvas = Color(0xFFFAFAFB),
+        surface = Color(0xFFFFFFFF),
+        surfaceMuted = Color(0xFFF1F3F5),
+        borderSubtle = Color(0xFFE2E5E9),
+        textPrimary = Color(0xFF111315),
+        textSecondary = Color(0xFF5F6672),
+        accent = Color(0xFF111315),
+        accentSoft = Color(0xFFECEEF2),
         onAccent = Color.White,
     )
 }
@@ -52,9 +52,9 @@ private fun accentPalette(accent: AccentColorName, isDark: Boolean): Triple<Colo
             Triple(Color(0xFF2563EB), Color(0xFFEFF6FF), Color.White)
         }
         AccentColorName.BLACK -> if (isDark) {
-            Triple(Color(0xFFF8FAFC), Color(0xFF1E293B), Color(0xFF0F172A))
+            Triple(Color(0xFFF8FAFC), Color(0xFF232830), Color(0xFF111315))
         } else {
-            Triple(Color(0xFF0F172A), Color(0xFFF1F5F9), Color.White)
+            Triple(Color(0xFF111315), Color(0xFFECEEF2), Color.White)
         }
         AccentColorName.EMERALD -> if (isDark) {
             Triple(Color(0xFF4ADE80), Color(0xFF052E16), Color(0xFF052E16))
@@ -130,24 +130,24 @@ fun ZivThinkTheme(
 
     val extended = if (isDark) {
         ZivExtendedColors(
-            canvas = Color(0xFF0B0F17),
-            surface = Color(0xFF131926),
-            surfaceMuted = Color(0xFF1B2333),
-            borderSubtle = Color(0xFF263044),
-            textPrimary = Color(0xFFF1F5F9),
-            textSecondary = Color(0xFF94A3B8),
+            canvas = Color(0xFF0B0D10),
+            surface = Color(0xFF14171C),
+            surfaceMuted = Color(0xFF1E2229),
+            borderSubtle = Color(0xFF2A2F38),
+            textPrimary = Color(0xFFF8FAFC),
+            textSecondary = Color(0xFF9BA3B0),
             accent = accent,
             accentSoft = accentSoft,
             onAccent = onAccent,
         )
     } else {
         ZivExtendedColors(
-            canvas = Color(0xFFFFFFFF),
-            surface = Color(0xFFF6F7F9),
-            surfaceMuted = Color(0xFFF0F2F5),
-            borderSubtle = Color(0xFFE5E7EB),
-            textPrimary = Color(0xFF0F172A),
-            textSecondary = Color(0xFF64748B),
+            canvas = Color(0xFFFAFAFB),
+            surface = Color(0xFFFFFFFF),
+            surfaceMuted = Color(0xFFF1F3F5),
+            borderSubtle = Color(0xFFE2E5E9),
+            textPrimary = Color(0xFF111315),
+            textSecondary = Color(0xFF5F6672),
             accent = accent,
             accentSoft = accentSoft,
             onAccent = onAccent,

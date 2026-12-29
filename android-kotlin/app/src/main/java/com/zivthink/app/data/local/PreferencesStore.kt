@@ -21,6 +21,9 @@ class PreferencesStore(context: Context) {
         }.getOrElse {
             SeedData.defaultState()
         }
+        if (!loaded.isAuthenticated && loaded.profile.email == "arjun.k@zivthink.ai") {
+            return SeedData.defaultState()
+        }
         // Clear any stale in-flight streaming indicators left over if the app was killed mid-stream
         val cleanedThreads = loaded.threads.map { thread ->
             thread.copy(

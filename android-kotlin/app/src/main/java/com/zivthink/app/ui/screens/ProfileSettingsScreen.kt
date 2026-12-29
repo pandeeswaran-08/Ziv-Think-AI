@@ -1,6 +1,9 @@
 package com.zivthink.app.ui.screens
 
+import android.graphics.BitmapFactory
+import android.util.Base64
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -11,6 +14,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material.icons.automirrored.outlined.ExitToApp
 import androidx.compose.material.icons.automirrored.outlined.ShortText
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
@@ -19,7 +23,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
@@ -71,6 +77,9 @@ fun ProfileSettingsScreen(
     onSwitchAccount: (String, String) -> Unit,
     onShowToast: (String) -> Unit,
     onSyncCloud: () -> Unit = {},
+    onPickAvatar: () -> Unit = {},
+    onRemoveAvatar: () -> Unit = {},
+    onSignOut: () -> Unit = {},
 ) {
     val colors = LocalZivColors.current
     var selectedCategory by remember { mutableStateOf<String?>(null) }
@@ -212,7 +221,15 @@ fun ProfileSettingsScreen(
                         }
 
                         "account" -> {
-                            val initial = state.profile.name.trim().firstOrNull()?.uppercase() ?: "A"
+                            val initial = state.profile.name.trim().firstOrNull()?.uppercase() ?: "U"
+                            val avatarBmp = remember(state.profile.avatarBase64) {
+                                state.profile.avatarBase64?.takeIf { it.isNotBlank() }?.let { b64 ->
+                                    runCatching {
+                                        val bytes = Base64.decode(b64, Base64.DEFAULT)
+                                        BitmapFactory.decodeByteArray(bytes, 0, bytes.size)?.asImageBitmap()
+                                    }.getOrNull()
+                                }
+                            }
                             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                                 // Profile Summary Card
                                 Surface(
@@ -230,25 +247,50 @@ fun ProfileSettingsScreen(
                                         ) {
                                             Box(
                                                 modifier = Modifier
-                                                    .size(50.dp)
+                                                    .size(56.dp)
                                                     .clip(CircleShape)
                                                     .background(colors.accentSoft)
-                                                    .border(1.5.dp, colors.accent.copy(alpha = 0.4f), CircleShape),
+                                                    .border(1.5.dp, colors.accent.copy(alpha = 0.4f), CircleShape)
+                                                    .clickable(onClick = onPickAvatar),
                                                 contentAlignment = Alignment.Center,
                                             ) {
-                                                Text(
-                                                    text = initial,
-                                                    fontSize = 20.sp,
-                                                    fontWeight = FontWeight.Bold,
-                                                    color = colors.accent,
-                                                )
+                                                if (avatarBmp != null) {
+                                                    Image(
+                                                        bitmap = avatarBmp,
+                                                        contentDescription = state.profile.name,
+                                                        contentScale = ContentScale.Crop,
+                                                        modifier = Modifier.fillMaxSize(),
+                                                    )
+                                                } else {
+                                                    Text(
+                                                        text = initial,
+                                                        fontSize = 20.sp,
+                                                        fontWeight = FontWeight.Bold,
+                                                        color = colors.accent,
+                                                    )
+                                                }
+                                                Box(
+                                                    modifier = Modifier
+                                                        .align(Alignment.BottomCenter)
+                                                        .fillMaxWidth()
+                                                        .background(Color.Black.copy(alpha = 0.55f))
+                                                        .padding(vertical = 2.dp),
+                                                    contentAlignment = Alignment.Center,
+                                                ) {
+                                                    Icon(
+                                                        Icons.Outlined.PhotoCamera,
+                                                        contentDescription = "Change photo",
+                                                        tint = Color.White,
+                                                        modifier = Modifier.size(12.dp),
+                                                    )
+                                                }
                                             }
                                             Column(modifier = Modifier.weight(1f)) {
                                                 Row(
                                                     verticalAlignment = Alignment.CenterVertically,
                                                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                                                 ) {
-                                                    Text(state.profile.name, fontWeight = FontWeight.SemiBold, fontSize = 16.sp, color = colors.textPrimary)
+                                                    Text(state.profile.name.ifBlank { "Member" }, fontWeight = FontWeight.SemiBold, fontSize = 16.sp, color = colors.textPrimary)
                                                     Text(
                                                         text = state.profile.plan,
                                                         fontSize = 11.sp,
@@ -261,6 +303,24 @@ fun ProfileSettingsScreen(
                                                     )
                                                 }
                                                 Text(state.profile.email, color = colors.textSecondary, fontSize = 12.5.sp)
+                                                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                                    Text(
+                                                        text = if (avatarBmp != null) "Change photo" else "Upload photo",
+                                                        fontSize = 12.sp,
+                                                        fontWeight = FontWeight.Medium,
+                                                        color = colors.accent,
+                                                        modifier = Modifier.clickable(onClick = onPickAvatar).padding(top = 2.dp),
+                                                    )
+                                                    if (avatarBmp != null) {
+                                                        Text(
+                                                            text = "Remove",
+                                                            fontSize = 12.sp,
+                                                            fontWeight = FontWeight.Medium,
+                                                            color = MaterialTheme.colorScheme.error,
+                                                            modifier = Modifier.clickable(onClick = onRemoveAvatar).padding(top = 2.dp),
+                                                        )
+                                                    }
+                                                }
                                             }
                                             OutlinedButton(onClick = { showEditProfile = true }) {
                                                 Text("Edit")
@@ -338,10 +398,10 @@ fun ProfileSettingsScreen(
                                         )
                                         HorizontalDivider(color = colors.borderSubtle)
                                         AccountActionRow(
-                                            icon = Icons.Outlined.SwitchAccount,
-                                            title = "Switch account",
-                                            subtitle = "Sign in with a different email",
-                                            onClick = { showSwitchAccountDialog = true },
+                                            icon = Icons.AutoMirrored.Outlined.ExitToApp,
+                                            title = "Sign out",
+                                            subtitle = "Return to login screen",
+                                            onClick = onSignOut,
                                         )
                                     }
                                 }

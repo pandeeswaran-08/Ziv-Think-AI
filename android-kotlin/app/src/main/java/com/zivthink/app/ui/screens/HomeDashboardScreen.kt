@@ -1,5 +1,6 @@
 package com.zivthink.app.ui.screens
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -13,12 +14,16 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.zivthink.app.R
 import com.zivthink.app.ui.components.PromptComposer
 import com.zivthink.app.ui.state.ZivUiState
 import com.zivthink.app.ui.theme.LocalZivColors
@@ -72,12 +77,19 @@ fun HomeDashboardScreen(
         ) {
             Box(
                 modifier = Modifier
-                    .size(58.dp)
+                    .size(64.dp)
                     .clip(RoundedCornerShape(18.dp))
-                    .background(colors.accent),
+                    .background(Color.White)
+                    .border(1.dp, colors.borderSubtle, RoundedCornerShape(18.dp))
+                    .padding(5.dp),
                 contentAlignment = Alignment.Center,
             ) {
-                Text("Z", color = colors.onAccent, fontSize = 30.sp, fontWeight = FontWeight.Bold)
+                Image(
+                    painter = painterResource(R.drawable.zt_logo),
+                    contentDescription = "Ziv Think",
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier.fillMaxSize(),
+                )
             }
             Spacer(Modifier.height(18.dp))
             Text(

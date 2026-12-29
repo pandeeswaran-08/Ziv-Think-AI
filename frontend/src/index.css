@@ -30,48 +30,63 @@
 }
 
 :root {
+  --ziv-primary: #111315;
+  --ziv-on-primary: #FFFFFF;
+  --ziv-primary-dark: #000000;
+  --ziv-primary-container: #ECEEF2;
+  --ziv-on-primary-container: #111315;
+
+  --ziv-bg: #FAFAFB;
+  --ziv-surface: #FFFFFF;
+  --ziv-secondary-bg: #F1F3F5;
+  --ziv-text: #111315;
+  --ziv-muted: #5F6672;
+  --ziv-border: #E2E5E9;
+}
+
+.dark {
+  --ziv-primary: #F8FAFC;
+  --ziv-on-primary: #111315;
+  --ziv-primary-dark: #E2E8F0;
+  --ziv-primary-container: #232830;
+  --ziv-on-primary-container: #F8FAFC;
+
+  --ziv-bg: #0B0D10;
+  --ziv-surface: #14171C;
+  --ziv-secondary-bg: #1E2229;
+  --ziv-text: #F8FAFC;
+  --ziv-muted: #9BA3B0;
+  --ziv-border: #2A2F38;
+}
+
+/* Dynamic accent palettes */
+:root[data-accent="Blue"] {
   --ziv-primary: #2563EB;
   --ziv-on-primary: #FFFFFF;
   --ziv-primary-dark: #1D4ED8;
   --ziv-primary-container: #EEF0FF;
   --ziv-on-primary-container: #002A78;
-
-  --ziv-bg: #F8FAFC;
-  --ziv-surface: #FFFFFF;
-  --ziv-secondary-bg: #F1F5F9;
-  --ziv-text: #0F172A;
-  --ziv-muted: #64748B;
-  --ziv-border: #E2E8F0;
 }
-
-.dark {
+.dark[data-accent="Blue"] {
   --ziv-primary: #618BFF;
   --ziv-on-primary: #00174B;
   --ziv-primary-dark: #346EF6;
   --ziv-primary-container: #002A78;
   --ziv-on-primary-container: #DBE1FF;
-
-  --ziv-bg: #0B1120;
-  --ziv-surface: #111827;
-  --ziv-secondary-bg: #1E293B;
-  --ziv-text: #F8FAFC;
-  --ziv-muted: #94A3B8;
-  --ziv-border: #334155;
 }
 
-/* Dynamic accent palettes matching Stitch Profile & Settings */
 :root[data-accent="Black"] {
-  --ziv-primary: #0F172A;
+  --ziv-primary: #111315;
   --ziv-on-primary: #FFFFFF;
-  --ziv-primary-dark: #020617;
-  --ziv-primary-container: #E2E8F0;
-  --ziv-on-primary-container: #0F172A;
+  --ziv-primary-dark: #000000;
+  --ziv-primary-container: #ECEEF2;
+  --ziv-on-primary-container: #111315;
 }
 .dark[data-accent="Black"] {
   --ziv-primary: #F8FAFC;
-  --ziv-on-primary: #0F172A;
+  --ziv-on-primary: #111315;
   --ziv-primary-dark: #E2E8F0;
-  --ziv-primary-container: #334155;
+  --ziv-primary-container: #232830;
   --ziv-on-primary-container: #F8FAFC;
 }
 

@@ -1,6 +1,10 @@
 package com.zivthink.app.ui.components
 
+import android.graphics.BitmapFactory
+import android.util.Base64
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -11,14 +15,20 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.zivthink.app.R
 import com.zivthink.app.data.model.AppScreen
 import com.zivthink.app.ui.state.ZivUiState
 import com.zivthink.app.ui.theme.LocalZivColors
@@ -55,16 +65,18 @@ fun ZivDrawerContent(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(
                         modifier = Modifier
-                            .size(34.dp)
+                            .size(36.dp)
                             .clip(RoundedCornerShape(10.dp))
-                            .background(colors.accent),
+                            .background(Color.White)
+                            .border(1.dp, colors.borderSubtle, RoundedCornerShape(10.dp))
+                            .padding(3.dp),
                         contentAlignment = Alignment.Center,
                     ) {
-                        Text(
-                            text = "Z",
-                            color = colors.onAccent,
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 18.sp,
+                        Image(
+                            painter = painterResource(R.drawable.zt_logo),
+                            contentDescription = "Ziv Think",
+                            contentScale = ContentScale.Fit,
+                            modifier = Modifier.fillMaxSize(),
                         )
                     }
                     Spacer(Modifier.width(10.dp))
@@ -190,6 +202,14 @@ fun ZivDrawerContent(
                     .padding(horizontal = 8.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
+                val avatarBmp = remember(state.profile.avatarBase64) {
+                    state.profile.avatarBase64?.takeIf { it.isNotBlank() }?.let { b64 ->
+                        runCatching {
+                            val bytes = Base64.decode(b64, Base64.DEFAULT)
+                            BitmapFactory.decodeByteArray(bytes, 0, bytes.size)?.asImageBitmap()
+                        }.getOrNull()
+                    }
+                }
                 Box(
                     modifier = Modifier
                         .size(34.dp)
@@ -197,11 +217,20 @@ fun ZivDrawerContent(
                         .background(colors.accentSoft),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Text(
-                        text = state.profile.name.take(1).uppercase(),
-                        fontWeight = FontWeight.Bold,
-                        color = colors.accent,
-                    )
+                    if (avatarBmp != null) {
+                        Image(
+                            bitmap = avatarBmp,
+                            contentDescription = state.profile.name,
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier.fillMaxSize(),
+                        )
+                    } else {
+                        Text(
+                            text = state.profile.name.ifBlank { "U" }.take(1).uppercase(),
+                            fontWeight = FontWeight.Bold,
+                            color = colors.accent,
+                        )
+                    }
                 }
                 Spacer(Modifier.width(10.dp))
                 Column(modifier = Modifier.weight(1f)) {

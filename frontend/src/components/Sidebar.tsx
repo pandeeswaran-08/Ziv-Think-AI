@@ -17,6 +17,7 @@ import {
   X,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import { ZIV_LOGO_URL } from '../data/seedData';
 import type { AppView } from '../types';
 
 export function Sidebar() {
@@ -32,6 +33,7 @@ export function Sidebar() {
     setSelectedLibraryFileId,
     createNewThread,
     setOpenAuthFromSidebar,
+    signOut,
   } = useApp();
 
   const [orgMenuOpen, setOrgMenuOpen] = useState(false);
@@ -73,8 +75,7 @@ export function Sidebar() {
 
   const handleSignOut = () => {
     setAccountMenuOpen(false);
-    setOpenAuthFromSidebar(true);
-    navigate('settings');
+    void signOut();
   };
 
   const navItemClass = (isActive: boolean) =>
@@ -120,6 +121,11 @@ export function Sidebar() {
             }}
             className="flex flex-1 min-w-0 items-center gap-2 rounded-lg px-2 py-1.5 text-left hover:bg-app-secondary transition-colors"
           >
+            <img
+              src={ZIV_LOGO_URL}
+              alt="Ziv Think"
+              className="w-6 h-6 rounded-md object-contain bg-white border border-app-border p-0.5 shrink-0"
+            />
             <span className="text-[14px] font-semibold text-app-text truncate">
               Ziv Think
             </span>
@@ -290,9 +296,17 @@ export function Sidebar() {
             }}
             className="flex h-10 w-full items-center gap-2.5 rounded-lg px-2.5 text-left text-app-text hover:bg-app-secondary text-[13px] font-medium transition-colors"
           >
-            <span className="w-6 h-6 rounded-full bg-primary-container text-on-primary-container inline-flex items-center justify-center text-[12px] font-semibold shrink-0">
-              {userInitial}
-            </span>
+            {profile.avatarUrl ? (
+              <img
+                src={profile.avatarUrl}
+                alt={profile.name}
+                className="w-6 h-6 rounded-full object-cover shrink-0 border border-app-border"
+              />
+            ) : (
+              <span className="w-6 h-6 rounded-full bg-primary-container text-on-primary-container inline-flex items-center justify-center text-[12px] font-semibold shrink-0">
+                {userInitial}
+              </span>
+            )}
             <span className="truncate flex-1">{profile.name.split(' ')[0] || 'Account'}</span>
             <span className="text-[10.5px] font-semibold text-primary bg-primary-container px-1.5 py-0.5 rounded-full shrink-0">
               {profile.plan}
@@ -303,12 +317,17 @@ export function Sidebar() {
           {accountMenuOpen && (
             <div className="absolute bottom-full left-2.5 right-2.5 mb-1.5 z-50 rounded-xl bg-app-surface border border-app-border p-1.5 shadow-lg flex flex-col gap-0.5">
               <div className="flex items-center gap-2.5 px-2 py-2">
-                <img
-                  src={profile.avatarUrl}
-                  alt={profile.name}
-                  referrerPolicy="no-referrer"
-                  className="w-8 h-8 rounded-full object-cover shrink-0 bg-app-secondary"
-                />
+                {profile.avatarUrl ? (
+                  <img
+                    src={profile.avatarUrl}
+                    alt={profile.name}
+                    className="w-8 h-8 rounded-full object-cover shrink-0 bg-app-secondary border border-app-border"
+                  />
+                ) : (
+                  <span className="w-8 h-8 rounded-full bg-primary-container text-on-primary-container inline-flex items-center justify-center text-[13px] font-semibold shrink-0">
+                    {userInitial}
+                  </span>
+                )}
                 <div className="min-w-0">
                   <p className="text-[13px] font-semibold text-app-text truncate">
                     {profile.name}

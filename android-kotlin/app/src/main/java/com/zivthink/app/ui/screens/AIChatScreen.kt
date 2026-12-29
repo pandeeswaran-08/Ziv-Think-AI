@@ -26,6 +26,7 @@ import androidx.compose.ui.unit.sp
 import com.zivthink.app.data.local.SeedData
 import com.zivthink.app.data.model.ChatMessage
 import com.zivthink.app.data.model.ToolOption
+import com.zivthink.app.ui.components.MarkdownResponseText
 import com.zivthink.app.ui.components.PromptComposer
 import com.zivthink.app.ui.components.ZivDropdownItem
 import com.zivthink.app.ui.components.ZivDropdownMenu
@@ -333,11 +334,9 @@ private fun ChatMessageBubble(
                     Text("Thinking...", fontSize = 14.sp, color = colors.textSecondary)
                 }
             } else {
-                Text(
-                    text = message.content,
-                    color = if (message.isError) MaterialTheme.colorScheme.error else colors.textPrimary,
-                    fontSize = 15.sp,
-                    lineHeight = 23.sp,
+                MarkdownResponseText(
+                    content = message.content,
+                    isError = message.isError,
                 )
             }
 

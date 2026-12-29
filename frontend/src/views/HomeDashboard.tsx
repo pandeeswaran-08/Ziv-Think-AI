@@ -14,7 +14,7 @@ export function HomeDashboard() {
     launchChatWithPrompt,
   } = useApp();
 
-  const firstName = (profile.name || 'Arjun').split(' ')[0];
+  const firstName = (profile.name || '').trim().split(' ')[0] || 'there';
 
   const handleSend = (payload: {
     text: string;

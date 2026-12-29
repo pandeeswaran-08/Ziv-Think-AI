@@ -3,6 +3,8 @@ package com.zivthink.app
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.net.Uri
 import android.os.Bundle
 import android.provider.OpenableColumns
@@ -69,6 +71,21 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
             val drawerState = rememberDrawerState(DrawerValue.Closed)
             val scope = rememberCoroutineScope()
             val context = LocalContext.current
+
+            val avatarPickerLauncher = rememberLauncherForActivityResult(
+                contract = ActivityResultContracts.OpenDocument(),
+            ) { uri: Uri? ->
+                uri?.let { pickedUri ->
+                    lifecycleScope.launch {
+                        val b64 = encodeAvatarFromUri(pickedUri)
+                        if (b64 != null) {
+                            viewModel.updateProfileAvatar(b64)
+                        } else {
+                            viewModel.showToast("Could not load selected photo")
+                        }
+                    }
+                }
+            }
 
             val filePickerLauncher = rememberLauncherForActivityResult(
                 contract = ActivityResultContracts.OpenDocument(),
@@ -179,7 +196,17 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
                 accentColor = state.settings.accent,
             ) {
                 Box(modifier = Modifier.fillMaxSize()) {
-                    ModalNavigationDrawer(
+                    if (!state.isAuthenticated) {
+                        AuthScreen(
+                            isSubmitting = state.isAuthSubmitting,
+                            errorMessage = state.authError,
+                            infoMessage = state.authInfo,
+                            onSignIn = { e, p -> viewModel.signInWithEmail(e, p) },
+                            onSignUp = { n, e, p -> viewModel.signUpWithEmail(n, e, p) },
+                            onClearFeedback = { viewModel.clearAuthFeedback() },
+                        )
+                    } else {
+                        ModalNavigationDrawer(
                         drawerState = drawerState,
                         drawerContent = {
                             ZivDrawerContent(
@@ -281,8 +308,12 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
                                 onSwitchAccount = { name, email -> viewModel.signOutAndResetSession(name, email) },
                                 onShowToast = { viewModel.showToast(it) },
                                 onSyncCloud = { viewModel.syncCloudWorkspace(silent = false) },
+                                onPickAvatar = { avatarPickerLauncher.launch(arrayOf("image/*")) },
+                                onRemoveAvatar = { viewModel.updateProfileAvatar(null) },
+                                onSignOut = { viewModel.signOut() },
                             )
                         }
+                    }
                     }
 
                     state.toastMessage?.let { msg ->
@@ -425,6 +456,23 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
                 fullText = fullText,
                 rawBytesForUpload = if (isBinaryDoc) bytes else null,
             )
+        }.getOrNull()
+    }
+
+    private suspend fun encodeAvatarFromUri(uri: Uri): String? = withContext(Dispatchers.IO) {
+        runCatching {
+            val raw = contentResolver.openInputStream(uri)?.use { it.readBytes() } ?: return@runCatching null
+            val decoded = BitmapFactory.decodeByteArray(raw, 0, raw.size) ?: return@runCatching null
+            val maxDim = 256
+            val scale = minOf(1f, maxDim.toFloat() / maxOf(decoded.width, decoded.height).coerceAtLeast(1))
+            val targetW = (decoded.width * scale).toInt().coerceAtLeast(1)
+            val targetH = (decoded.height * scale).toInt().coerceAtLeast(1)
+            val scaled = if (scale < 1f) {
+                Bitmap.createScaledBitmap(decoded, targetW, targetH, true)
+            } else decoded
+            val out = ByteArrayOutputStream()
+            scaled.compress(Bitmap.CompressFormat.JPEG, 84, out)
+            Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP)
         }.getOrNull()
     }
 

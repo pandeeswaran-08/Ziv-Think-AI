@@ -5,6 +5,7 @@ import {
   Bell,
   Bot,
   Brain,
+  Camera,
   ChevronDown,
   ChevronRight,
   Contrast,
@@ -29,6 +30,7 @@ import {
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { ACCENT_SWATCHES, ZIV_LOGO_URL } from '../data/seedData';
+import { resizeAvatarToDataUrl } from '../utils/auth';
 import type { AccentColorName } from '../types';
 
 type CategoryId =
@@ -188,7 +190,22 @@ export function ProfileSettingsView() {
     showToast,
     openAuthFromSidebar,
     setOpenAuthFromSidebar,
+    signOut,
   } = useApp();
+  const avatarInputRef = React.useRef<HTMLInputElement>(null);
+
+  const handleAvatarSelected = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    try {
+      const dataUrl = await resizeAvatarToDataUrl(file, 256);
+      updateProfile({ avatarUrl: dataUrl });
+      showToast('Profile photo updated');
+    } catch {
+      showToast('Could not load that image');
+    }
+  };
 
   const [searchQuery, setSearchQuery] = useState('');
   const [activeCat, setActiveCat] = useState<CategoryId | null>(null);
@@ -346,18 +363,32 @@ export function ProfileSettingsView() {
             <div className="rounded-2xl bg-app-surface border border-app-border p-4 flex flex-col gap-4">
               <div className="flex items-center justify-between gap-3">
                 <div className="flex items-center gap-3 min-w-0">
-                  <div className="relative w-13 h-13 rounded-full overflow-hidden bg-primary-container text-on-primary-container flex items-center justify-center font-bold text-[18px] border border-app-border shrink-0">
+                  <input
+                    ref={avatarInputRef}
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={handleAvatarSelected}
+                  />
+                  <button
+                    type="button"
+                    title="Change profile photo"
+                    onClick={() => avatarInputRef.current?.click()}
+                    className="relative w-14 h-14 rounded-full overflow-hidden bg-primary-container text-on-primary-container flex items-center justify-center font-bold text-[18px] border border-app-border shrink-0 group cursor-pointer"
+                  >
                     {profile.avatarUrl ? (
                       <img
                         src={profile.avatarUrl}
                         alt={profile.name}
-                        referrerPolicy="no-referrer"
                         className="w-full h-full object-cover"
                       />
                     ) : (
                       <span>{accountInitial}</span>
                     )}
-                  </div>
+                    <span className="absolute inset-x-0 bottom-0 h-5 bg-black/55 text-white flex items-center justify-center opacity-90 group-hover:opacity-100">
+                      <Camera className="w-3 h-3" />
+                    </span>
+                  </button>
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
                       <p className="text-[15.5px] font-semibold text-app-text truncate">
@@ -368,6 +399,27 @@ export function ProfileSettingsView() {
                       </span>
                     </div>
                     <p className="text-[12.5px] text-app-muted truncate">{profile.email}</p>
+                    <div className="flex items-center gap-3 mt-1">
+                      <button
+                        type="button"
+                        onClick={() => avatarInputRef.current?.click()}
+                        className="text-[11.5px] font-medium text-primary hover:underline"
+                      >
+                        {profile.avatarUrl ? 'Change photo' : 'Upload photo'}
+                      </button>
+                      {profile.avatarUrl && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            updateProfile({ avatarUrl: '' });
+                            showToast('Profile photo removed');
+                          }}
+                          className="text-[11.5px] font-medium text-error hover:underline"
+                        >
+                          Remove
+                        </button>
+                      )}
+                    </div>
                   </div>
                 </div>
                 <button
@@ -405,14 +457,14 @@ export function ProfileSettingsView() {
               <div className="rounded-2xl bg-app-surface border border-app-border divide-y divide-app-border overflow-hidden">
                 <button
                   type="button"
-                  onClick={() => showToast(`Reset link sent to ${profile.email}`)}
-                  className="w-full px-4 py-3.5 flex items-center justify-between text-left hover:bg-app-secondary/50 transition-colors"
+                  onClick={() => void signOut()}
+                  className="w-full px-4 py-3.5 flex items-center justify-between text-left hover:bg-error-container/30 transition-colors"
                 >
                   <div>
-                    <p className="text-[14px] font-semibold text-app-text">Change password</p>
-                    <p className="text-[12px] text-app-muted">Send reset link to {profile.email}</p>
+                    <p className="text-[14px] font-semibold text-error">Sign out</p>
+                    <p className="text-[12px] text-app-muted">End session on this browser</p>
                   </div>
-                  <ChevronRight className="w-4 h-4 text-app-muted shrink-0" />
+                  <LogOut className="w-4 h-4 text-error shrink-0" />
                 </button>
                 <SwitchRow
                   label="Biometric / Passkey sign-in"

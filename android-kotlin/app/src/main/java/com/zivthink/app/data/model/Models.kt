@@ -127,6 +127,7 @@ data class UserProfile(
     val name: String,
     val email: String,
     val plan: String,
+    val avatarBase64: String? = null,
 )
 
 @Serializable
@@ -164,7 +165,7 @@ data class AppSettings(
         "Focuses on mobile productivity, research notes, and clean writing.",
     ),
     val theme: ThemeMode = ThemeMode.LIGHT,
-    val accent: AccentColorName = AccentColorName.BLUE,
+    val accent: AccentColorName = AccentColorName.BLACK,
     val messageDensity: String = "Comfortable",
     val monospaceCode: Boolean = true,
     val assistantVoice: String = "Aria (Warm EN/தமிழ்)",
@@ -192,7 +193,9 @@ data class PersistedAppState(
     val folders: List<LibraryFolder>,
     val files: List<LibraryFile>,
     val articles: List<ExploreArticle>,
-    val recentSearches: List<String> = listOf("Solar panels", "சங்க இலக்கியம்", "Study workflows"),
+    val recentSearches: List<String> = emptyList(),
+    val isAuthenticated: Boolean = false,
+    val authToken: String? = null,
 )
 
 // API payloads

@@ -5,6 +5,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.zivthink.app.data.local.PreferencesStore
 import com.zivthink.app.data.model.*
+import com.zivthink.app.data.remote.AuthClient
 import com.zivthink.app.data.remote.CloudSyncClient
 import com.zivthink.app.data.remote.ZivApiClient
 import kotlinx.coroutines.Dispatchers
@@ -45,6 +46,11 @@ data class ZivUiState(
     val isScrapingUrl: Boolean = false,
     val cloudSyncReachable: Boolean? = null,
     val isSyncingCloud: Boolean = false,
+    val isAuthenticated: Boolean = false,
+    val authToken: String? = null,
+    val isAuthSubmitting: Boolean = false,
+    val authError: String? = null,
+    val authInfo: String? = null,
 ) {
     val activeThread: ChatThread?
         get() = threads.firstOrNull { it.id == activeThreadId }
@@ -54,6 +60,7 @@ class ZivViewModel(application: Application) : AndroidViewModel(application) {
     private val store = PreferencesStore(application)
     private val api = ZivApiClient()
     private val cloud = CloudSyncClient()
+    private val auth = AuthClient()
     private var streamJob: Job? = null
     private var toastJob: Job? = null
 
@@ -70,6 +77,8 @@ class ZivViewModel(application: Application) : AndroidViewModel(application) {
             files = initial.files,
             articles = initial.articles,
             recentSearches = initial.recentSearches,
+            isAuthenticated = initial.isAuthenticated,
+            authToken = initial.authToken,
             robotTranscript = listOf(
                 ChatMessage(
                     id = "r-welcome",
@@ -186,6 +195,8 @@ class ZivViewModel(application: Application) : AndroidViewModel(application) {
             files = s.files,
             articles = s.articles,
             recentSearches = s.recentSearches,
+            isAuthenticated = s.isAuthenticated,
+            authToken = s.authToken,
         )
         viewModelScope.launch(Dispatchers.IO) {
             store.saveAsync(snapshot)
@@ -780,6 +791,125 @@ class ZivViewModel(application: Application) : AndroidViewModel(application) {
         }
         persist()
         showToast("Profile updated")
+    }
+
+    fun updateProfileAvatar(base64: String?) {
+        _uiState.update { state ->
+            state.copy(profile = state.profile.copy(avatarBase64 = base64))
+        }
+        persist()
+        showToast(if (base64.isNullOrBlank()) "Profile photo removed" else "Profile photo updated")
+    }
+
+    fun clearAuthFeedback() {
+        _uiState.update { it.copy(authError = null, authInfo = null) }
+    }
+
+    fun signInWithEmail(email: String, password: String) {
+        val cleanEmail = email.trim()
+        if (!cleanEmail.contains("@")) {
+            _uiState.update { it.copy(authError = "Enter a valid email address") }
+            return
+        }
+        if (password.length < 6) {
+            _uiState.update { it.copy(authError = "Password must be at least 6 characters") }
+            return
+        }
+        _uiState.update { it.copy(isAuthSubmitting = true, authError = null, authInfo = null) }
+        viewModelScope.launch {
+            auth.signIn(cleanEmail, password)
+                .onSuccess { res ->
+                    _uiState.update { state ->
+                        state.copy(
+                            isAuthenticated = true,
+                            authToken = res.accessToken,
+                            isAuthSubmitting = false,
+                            authError = null,
+                            profile = state.profile.copy(
+                                name = state.profile.name.ifBlank { res.name },
+                                email = res.email,
+                            ),
+                        )
+                    }
+                    persist()
+                    syncCloudWorkspace(silent = true)
+                    showToast("Signed in as ${res.email}")
+                }
+                .onFailure { err ->
+                    _uiState.update {
+                        it.copy(
+                            isAuthSubmitting = false,
+                            authError = err.message ?: "Unable to sign in",
+                        )
+                    }
+                }
+        }
+    }
+
+    fun signUpWithEmail(name: String, email: String, password: String) {
+        val cleanEmail = email.trim()
+        if (!cleanEmail.contains("@")) {
+            _uiState.update { it.copy(authError = "Enter a valid email address") }
+            return
+        }
+        if (password.length < 6) {
+            _uiState.update { it.copy(authError = "Password must be at least 6 characters") }
+            return
+        }
+        _uiState.update { it.copy(isAuthSubmitting = true, authError = null, authInfo = null) }
+        viewModelScope.launch {
+            auth.signUp(name, cleanEmail, password)
+                .onSuccess { res ->
+                    if (res.needsConfirmation || res.accessToken.isNullOrBlank()) {
+                        _uiState.update {
+                            it.copy(
+                                isAuthSubmitting = false,
+                                authInfo = "Account created! Please confirm your email, then sign in.",
+                            )
+                        }
+                    } else {
+                        _uiState.update { state ->
+                            state.copy(
+                                isAuthenticated = true,
+                                authToken = res.accessToken,
+                                isAuthSubmitting = false,
+                                profile = state.profile.copy(
+                                    name = res.name,
+                                    email = res.email,
+                                ),
+                            )
+                        }
+                        persist()
+                        showToast("Account created & signed in")
+                    }
+                }
+                .onFailure { err ->
+                    _uiState.update {
+                        it.copy(
+                            isAuthSubmitting = false,
+                            authError = err.message ?: "Unable to create account",
+                        )
+                    }
+                }
+        }
+    }
+
+    fun signOut() {
+        val token = _uiState.value.authToken
+        viewModelScope.launch {
+            auth.signOut(token)
+        }
+        _uiState.update { state ->
+            state.copy(
+                isAuthenticated = false,
+                authToken = null,
+                activeScreen = AppScreen.HOME,
+                authError = null,
+                authInfo = null,
+            )
+        }
+        persist()
+        showToast("Signed out")
     }
 
     fun removeDevice(deviceId: String) {

@@ -1,5 +1,13 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import {
+  clearAuthSession,
+  readAuthSession,
+  signInWithEmail,
+  signOutSession,
+  signUpWithEmail,
+  type AuthSession,
+} from '../utils/auth';
+import {
   DEFAULT_PROFILE,
   DEFAULT_SETTINGS,
   INITIAL_ARTICLES,
@@ -31,6 +39,13 @@ interface AppContextValue {
   setActiveView: (view: AppView) => void;
   sidebarOpen: boolean;
   setSidebarOpen: (open: boolean) => void;
+
+  // Auth state (required login)
+  authSession: AuthSession | null;
+  isAuthenticated: boolean;
+  signIn: (email: string, password: string) => Promise<void>;
+  signUp: (name: string, email: string, password: string) => Promise<{ needsConfirmation: boolean }>;
+  signOut: () => Promise<void>;
 
   // Profile & devices
   profile: UserProfile;
@@ -94,9 +109,17 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     return window.innerWidth >= 1024;
   });
 
-  const [profile, setProfile] = useState<UserProfile>(() =>
-    safeReadStorage<UserProfile>('ziv_profile', DEFAULT_PROFILE)
-  );
+  const [authSession, setAuthSession] = useState<AuthSession | null>(() => readAuthSession());
+  const isAuthenticated = Boolean(authSession?.accessToken);
+
+  const [profile, setProfile] = useState<UserProfile>(() => {
+    const saved = safeReadStorage<UserProfile>('ziv_profile', DEFAULT_PROFILE);
+    const sess = readAuthSession();
+    if (sess && (!saved.email || saved.email === 'arjun.k@zivthink.ai')) {
+      return { ...saved, name: sess.name, email: sess.email };
+    }
+    return saved;
+  });
   const [devices, setDevices] = useState<DeviceSession[]>(INITIAL_DEVICES);
 
   const [settings, setSettings] = useState<AppSettings>(() => {
@@ -120,7 +143,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     safeReadStorage<ChatThread[]>('ziv_threads', INITIAL_THREADS)
   );
   const [activeThreadId, setActiveThreadId] = useState<string>(
-    () => INITIAL_THREADS[0].id
+    () => safeReadStorage<ChatThread[]>('ziv_threads', INITIAL_THREADS)[0]?.id ?? ''
   );
   const [pendingLaunch, setPendingLaunch] = useState<PendingChatLaunch | null>(null);
 
@@ -143,7 +166,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     const root = document.documentElement;
     root.classList.toggle('dark', settings.theme === 'dark');
-    if (settings.accent === 'Blue') {
+    if (settings.accent === 'Black') {
       root.removeAttribute('data-accent');
     } else {
       root.setAttribute('data-accent', settings.accent);
@@ -329,6 +352,45 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     );
   }, []);
 
+  const signIn = useCallback(
+    async (email: string, password: string) => {
+      const session = await signInWithEmail(email, password);
+      setAuthSession(session);
+      setProfile((prev) => ({
+        ...prev,
+        name: prev.name && prev.email === session.email ? prev.name : session.name,
+        email: session.email,
+      }));
+      showToast(`Signed in as ${session.email}`);
+    },
+    [showToast]
+  );
+
+  const signUp = useCallback(
+    async (name: string, email: string, password: string) => {
+      const res = await signUpWithEmail(name, email, password);
+      if (res.session) {
+        setAuthSession(res.session);
+        setProfile((prev) => ({
+          ...prev,
+          name: res.session!.name,
+          email: res.session!.email,
+        }));
+        showToast('Account created & signed in');
+      }
+      return { needsConfirmation: res.needsConfirmation };
+    },
+    [showToast]
+  );
+
+  const signOut = useCallback(async () => {
+    await signOutSession(authSession?.accessToken);
+    clearAuthSession();
+    setAuthSession(null);
+    setActiveView('home');
+    showToast('Signed out');
+  }, [authSession?.accessToken, showToast]);
+
   return (
     <AppContext.Provider
       value={{
@@ -336,6 +398,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         setActiveView,
         sidebarOpen,
         setSidebarOpen,
+        authSession,
+        isAuthenticated,
+        signIn,
+        signUp,
+        signOut,
         profile,
         updateProfile,
         devices,

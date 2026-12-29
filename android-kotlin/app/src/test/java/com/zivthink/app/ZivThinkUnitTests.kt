@@ -1,6 +1,7 @@
 package com.zivthink.app
 
 import com.zivthink.app.data.local.SeedData
+import com.zivthink.app.data.model.AccentColorName
 import com.zivthink.app.data.model.AppSettings
 import com.zivthink.app.data.model.AttachmentDto
 import com.zivthink.app.data.model.ChatStreamRequestDto
@@ -26,14 +27,12 @@ class ZivThinkUnitTests {
     @Test
     fun seedData_hasValidUniqueItemsAndBilingualContent() {
         val state = SeedData.defaultState()
-        assertTrue(state.threads.isNotEmpty())
-        assertTrue(state.files.isNotEmpty())
-        assertTrue(state.articles.isNotEmpty())
+        assertTrue(state.threads.isEmpty())
+        assertTrue(state.files.isEmpty())
+        assertTrue(state.articles.isEmpty())
         assertTrue(state.devices.any { it.isCurrent })
-        assertEquals(state.threads.size, state.threads.map { it.id }.distinct().size)
-        assertEquals(state.files.size, state.files.map { it.id }.distinct().size)
-        assertTrue(state.articles.any { it.lang == "TA" })
-        assertTrue(state.articles.any { it.lang == "EN" })
+        assertEquals(AccentColorName.BLACK, state.settings.accent)
+        assertFalse(state.isAuthenticated)
     }
 
     @Test
@@ -75,7 +74,19 @@ class ZivThinkUnitTests {
 
     @Test
     fun persistedAppState_roundTripSerializationPreservesTamilAndSettings() {
-        val original = SeedData.defaultState()
+        val original = SeedData.defaultState().copy(
+            articles = listOf(
+                ExploreArticle(
+                    id = "ta-1",
+                    title = "சங்க இலக்கியம்",
+                    summary = "தமிழ் ஆய்வு",
+                    category = "Articles",
+                    lang = "TA",
+                    date = "Dec 29",
+                    promptQuery = "சங்க இலக்கியம் விளக்கம்",
+                ),
+            ),
+        )
         val encoded = json.encodeToString(original)
         val decoded = json.decodeFromString<PersistedAppState>(encoded)
         assertEquals(original.profile, decoded.profile)
