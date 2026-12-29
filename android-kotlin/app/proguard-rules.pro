@@ -1,3 +1,0 @@
--keepattributes *Annotation*
--keepclassmembers class com.zivthink.app.data.model.** { *; }
--dontwarn okhttp3.**
