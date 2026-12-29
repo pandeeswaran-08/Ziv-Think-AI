@@ -6,10 +6,10 @@ Bilingual (**English & Tamil**) AI assistant workspace featuring a **React 19 + 
 
 ```text
 ziv-think/
-├── frontend/             # React 19 + Vite + Tailwind CSS v4 web app (http://localhost:5173)
-├── backend-python/       # FastAPI + LangChain + LangGraph + NLP + Local Vector DB (http://localhost:8000)
+├── frontend/             # React 19 + Vite + Tailwind CSS v4 web app (Vercel ready)
+├── backend-python/       # FastAPI + LangChain + LangGraph + NLP + Vector DB (Render ready)
 ├── android-kotlin/       # Native Android Kotlin + Jetpack Compose app (Material 3)
-├── .github/workflows/    # GitHub Actions CI for automated Android APK builds & Releases
+├── render.yaml           # Render Blueprint for backend + persistent Vector DB setup
 ├── package.json          # Convenience scripts for frontend & backend dev/build
 └── README.md
 ```
@@ -18,8 +18,8 @@ ziv-think/
 
 - **Bilingual AI Chat (EN / தமிழ்):** SSE streaming replies via LangChain (`ChatGroq` / `ChatGoogleGenerativeAI`), collapsible Thinking Rail with RAG & Wikipedia steps, Morphing InputSwitch prompt box with mode switching (`Chat`, `Search`, `Write`, `Deep Search`, `Think`), and Web Speech API voice input.
 - **ZIV Robot Assistant:** Animated mascot stage with voice recognition, Text-to-Speech (English & Tamil), and selectable agent personas.
-- **Local Persistent Vector Database & Hybrid RAG:**
-  - CPU-first, low-RAM persistent local index (`FAISS IndexFlatIP` when allowed, automatic `NumPy float32` flat fallback).
+- **Persistent Local Vector Database & Hybrid RAG:**
+  - CPU-first, low-RAM persistent index (`FAISS IndexFlatIP` when allowed, automatic `NumPy float32` flat fallback).
   - Multi-format document loader (`.pdf`, `.docx` with stdlib fallback, `.txt`, `.md`, `.csv`, `.json`, `.html`).
   - Hybrid **Vector DB Cosine + BM25 + TF-IDF** retrieval with Reciprocal Rank Fusion (RRF), reranking, and source citations.
   - Full `/api/vector/*` management API (`add`, `upload`, `search`, `update`, `delete`, `reindex`, `documents`, `stats`, `health`, `backup`, `restore`, `clear`) and a clean **Search Index** UI inside **Library**.
@@ -28,19 +28,34 @@ ziv-think/
 
 ---
 
-## Android APK Download (GitHub Releases)
+## Cloud Deployment (Render + Vercel)
 
-[![Download Android APK](https://img.shields.io/badge/Download-Android%20APK%20(Debug)-2563EB?style=for-the-badge&logo=android&logoColor=white)](https://github.com/pandeeswaran-08/Ziv-Think-AI/releases/latest/download/ziv-think-debug.apk)
+### 1. Deploy Backend & Vector DB on Render (`render.yaml`)
+1. Go to **Render Dashboard → New + → Blueprint** (or **New Web Service**) and connect your repository.
+2. Render automatically reads `render.yaml`:
+   - **Root Directory:** `backend-python`
+   - **Build Command:** `pip install --upgrade pip && pip install -r requirements.txt`
+   - **Start Command:** `uvicorn main:app --host 0.0.0.0 --port $PORT`
+   - **Health Check:** `/api/health`
+3. Add your secret environment variables in Render:
+   - `GEMINI_API_KEY` (and/or `GROQ_API_KEY`, `VOICE_BOT_API_KEY`)
+   - `ALLOWED_ORIGINS` → add your production Vercel URL (e.g. `https://ziv-think-ai.vercel.app`)
+   - `ALLOWED_ORIGIN_REGEX` → `^https://.*ziv-think.*\.vercel\.app$` (for Vercel preview URLs)
+4. **Vector DB Persistence on Render:**
+   - **Free plan:** uses `/tmp/ziv-think-vector-index` (ephemeral across cold restarts/redeploys; stays under 512 MB RAM with `VECTOR_USE_TRANSFORMER=false`).
+   - **Starter/Paid plan (Persistent DB):** attach a Render Persistent Disk mounted at `/var/data`, set `VECTOR_INDEX_DIR=/var/data/vector_index` (example commented in `render.yaml`).
 
-- **Latest Release:** https://github.com/pandeeswaran-08/Ziv-Think-AI/releases/latest
-- **Direct APK Link (active once Actions build finishes green):** https://github.com/pandeeswaran-08/Ziv-Think-AI/releases/latest/download/ziv-think-debug.apk
-- **CI Workflow Runs:** https://github.com/pandeeswaran-08/Ziv-Think-AI/actions
-
-> **Note:** Debug APKs point to `http://10.0.2.2:8000` (Android Emulator loopback). For a physical phone, update `API_BASE_URL` in `android-kotlin/app/build.gradle.kts` to your backend LAN or HTTPS URL before rebuilding.
+### 2. Deploy Web Frontend on Vercel (`frontend/vercel.json`)
+1. Go to **Vercel Dashboard → Add New → Project** and import your repository.
+2. Set **Root Directory** to **`frontend`** (Vercel automatically picks up `frontend/vercel.json`).
+3. Add Environment Variable in Vercel:
+   - `VITE_API_BASE_URL` = your live Render backend URL (e.g. `https://ziv-think-api.onrender.com`, without trailing slash)
+4. Click **Deploy**.
+5. Copy the live Vercel URL and add it to `ALLOWED_ORIGINS` on Render if your Vercel subdomain doesn't match `ALLOWED_ORIGIN_REGEX`.
 
 ---
 
-## Quick Start (Windows 11)
+## Quick Start (Windows 11 Local Dev)
 
 ### 1. Backend Setup (Python 3.11)
 ```powershell
@@ -66,7 +81,13 @@ npm run dev:frontend
 ```
 
 ### 4. Android App (`android-kotlin/`)
-Open `android-kotlin/` in **Android Studio** with **JDK 17 or 21** selected to sync Gradle and run on an Android device or emulator (`minSdk 26`, `targetSdk 35`).
+- **Local Debug APK:** `android-kotlin/app/build/outputs/apk/debug/app-debug.apk`
+- **Build Command (Windows 11):**
+  ```powershell
+  cd android-kotlin
+  gradle --no-daemon :app:assembleDebug
+  ```
+- Open `android-kotlin/` in **Android Studio** to run on an Android device or emulator (`minSdk 26`, `targetSdk 35`). For production, update `API_BASE_URL` in `android-kotlin/app/build.gradle.kts` to your Render HTTPS URL.
 
 ---
 

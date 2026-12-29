@@ -1,0 +1,48 @@
+services:
+  - type: web
+    name: ziv-think-api
+    runtime: python
+    plan: free
+    rootDir: backend-python
+    buildCommand: pip install --upgrade pip && pip install -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.11
+      - key: APP_ENV
+        value: production
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      - key: VOICE_BOT_API_KEY
+        sync: false
+      - key: APP_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-2.5-flash
+      - key: GROQ_MODEL
+        value: openai/gpt-oss-20b
+      - key: ALLOWED_ORIGINS
+        value: http://localhost:5173,http://127.0.0.1:5173
+      - key: ALLOWED_ORIGIN_REGEX
+        value: ^https://.*ziv-think.*\.vercel\.app$
+      - key: VECTOR_USE_TRANSFORMER
+        value: "false"
+      - key: VECTOR_EMBEDDING_MODEL
+        value: sentence-transformers/all-MiniLM-L6-v2
+      - key: VECTOR_DEFAULT_TOP_K
+        value: "5"
+      - key: VECTOR_INDEX_DIR
+        value: /tmp/ziv-think-vector-index
+
+    # Optional: Upgrade to a paid Render plan and attach a Persistent Disk
+    # so the local Vector DB (vectors + metadata + backups) survives redeploys:
+    # 1. Change VECTOR_INDEX_DIR above to /var/data/vector_index
+    # 2. Uncomment the disk section below:
+    # disk:
+    #   name: ziv-think-vector-data
+    #   mountPath: /var/data
+    #   sizeGB: 1

@@ -47,6 +47,7 @@ app = FastAPI(
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.allowed_origins,
+    allow_origin_regex=settings.allowed_origin_regex,
     allow_credentials=False,
     allow_methods=["GET", "POST", "DELETE", "OPTIONS"],
     allow_headers=["Content-Type", "Accept", "Authorization", "X-API-Key"],
@@ -61,6 +62,18 @@ _require_api_key_if_configured = require_api_key_if_configured
 
 def _sse_event(event_name: str, payload: dict[str, Any]) -> str:
     return f"event: {event_name}\ndata: {json.dumps(payload, ensure_ascii=False)}\n\n"
+
+
+@app.get("/")
+async def root() -> dict[str, Any]:
+    return {
+        "ok": True,
+        "service": "ziv-think-python",
+        "version": "2.0.0",
+        "docs": "/docs",
+        "health": "/api/health",
+        "vectorHealth": "/api/vector/health",
+    }
 
 
 @app.get("/api/health")

@@ -17,8 +17,8 @@ rank-bm25>=0.2.2
 numpy>=1.26.0
 psutil>=6.0.0
 
-# Optional document parsing (DOCX has built-in stdlib fallback)
-# pypdf>=5.0.0
+# Document parsing (PDF + DOCX with stdlib fallback)
+pypdf>=5.0.0
 # python-docx>=1.1.2
 
 # Optional native FAISS & neural embedding models (CPU-first; auto-fallback built in)
