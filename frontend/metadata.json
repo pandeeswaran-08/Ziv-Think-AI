@@ -1,0 +1,6 @@
+{
+  "name": "Ziv Think",
+  "description": "Bilingual English and Tamil AI assistant workspace featuring streaming chat, an interactive voice robot companion, document library, explore feed, and customizable settings.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

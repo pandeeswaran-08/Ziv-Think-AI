@@ -1,0 +1,268 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "Source Code Pro", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-success: #16A34A;
+  --color-success-container: #DCFCE7;
+  --color-on-success-container: #14532D;
+  --color-warning: #D97706;
+  --color-warning-container: #FEF3C7;
+  --color-on-warning-container: #78350F;
+  --color-error: #DC2626;
+  --color-error-container: #FEE2E2;
+  --color-on-error-container: #7F1D1D;
+
+  --color-primary: var(--ziv-primary);
+  --color-on-primary: var(--ziv-on-primary);
+  --color-primary-dark: var(--ziv-primary-dark);
+  --color-primary-container: var(--ziv-primary-container);
+  --color-on-primary-container: var(--ziv-on-primary-container);
+
+  --color-app-bg: var(--ziv-bg);
+  --color-app-surface: var(--ziv-surface);
+  --color-app-secondary: var(--ziv-secondary-bg);
+  --color-app-text: var(--ziv-text);
+  --color-app-muted: var(--ziv-muted);
+  --color-app-border: var(--ziv-border);
+}
+
+:root {
+  --ziv-primary: #2563EB;
+  --ziv-on-primary: #FFFFFF;
+  --ziv-primary-dark: #1D4ED8;
+  --ziv-primary-container: #EEF0FF;
+  --ziv-on-primary-container: #002A78;
+
+  --ziv-bg: #F8FAFC;
+  --ziv-surface: #FFFFFF;
+  --ziv-secondary-bg: #F1F5F9;
+  --ziv-text: #0F172A;
+  --ziv-muted: #64748B;
+  --ziv-border: #E2E8F0;
+}
+
+.dark {
+  --ziv-primary: #618BFF;
+  --ziv-on-primary: #00174B;
+  --ziv-primary-dark: #346EF6;
+  --ziv-primary-container: #002A78;
+  --ziv-on-primary-container: #DBE1FF;
+
+  --ziv-bg: #0B1120;
+  --ziv-surface: #111827;
+  --ziv-secondary-bg: #1E293B;
+  --ziv-text: #F8FAFC;
+  --ziv-muted: #94A3B8;
+  --ziv-border: #334155;
+}
+
+/* Dynamic accent palettes matching Stitch Profile & Settings */
+:root[data-accent="Black"] {
+  --ziv-primary: #0F172A;
+  --ziv-on-primary: #FFFFFF;
+  --ziv-primary-dark: #020617;
+  --ziv-primary-container: #E2E8F0;
+  --ziv-on-primary-container: #0F172A;
+}
+.dark[data-accent="Black"] {
+  --ziv-primary: #F8FAFC;
+  --ziv-on-primary: #0F172A;
+  --ziv-primary-dark: #E2E8F0;
+  --ziv-primary-container: #334155;
+  --ziv-on-primary-container: #F8FAFC;
+}
+
+:root[data-accent="Emerald"] {
+  --ziv-primary: #16A34A;
+  --ziv-on-primary: #FFFFFF;
+  --ziv-primary-dark: #15803D;
+  --ziv-primary-container: #DCFCE7;
+  --ziv-on-primary-container: #14532D;
+}
+.dark[data-accent="Emerald"] {
+  --ziv-primary: #4ADE80;
+  --ziv-on-primary: #052E16;
+  --ziv-primary-dark: #22C55E;
+  --ziv-primary-container: #14532D;
+  --ziv-on-primary-container: #DCFCE7;
+}
+
+:root[data-accent="Violet"] {
+  --ziv-primary: #7C3AED;
+  --ziv-on-primary: #FFFFFF;
+  --ziv-primary-dark: #6D28D9;
+  --ziv-primary-container: #EDE9FE;
+  --ziv-on-primary-container: #4C1D95;
+}
+.dark[data-accent="Violet"] {
+  --ziv-primary: #A78BFA;
+  --ziv-on-primary: #2E1065;
+  --ziv-primary-dark: #8B5CF6;
+  --ziv-primary-container: #4C1D95;
+  --ziv-on-primary-container: #EDE9FE;
+}
+
+:root[data-accent="Amber"] {
+  --ziv-primary: #D97706;
+  --ziv-on-primary: #FFFFFF;
+  --ziv-primary-dark: #B45309;
+  --ziv-primary-container: #FEF3C7;
+  --ziv-on-primary-container: #78350F;
+}
+.dark[data-accent="Amber"] {
+  --ziv-primary: #FBBF24;
+  --ziv-on-primary: #451A03;
+  --ziv-primary-dark: #F59E0B;
+  --ziv-primary-container: #78350F;
+  --ziv-on-primary-container: #FEF3C7;
+}
+
+:root[data-accent="Rose"] {
+  --ziv-primary: #E11D48;
+  --ziv-on-primary: #FFFFFF;
+  --ziv-primary-dark: #BE123C;
+  --ziv-primary-container: #FFE4E6;
+  --ziv-on-primary-container: #881337;
+}
+.dark[data-accent="Rose"] {
+  --ziv-primary: #FB7185;
+  --ziv-on-primary: #4C0519;
+  --ziv-primary-dark: #F43F5E;
+  --ziv-primary-container: #881337;
+  --ziv-on-primary-container: #FFE4E6;
+}
+
+html, body {
+  background-color: var(--ziv-bg);
+  color: var(--ziv-text);
+  font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ZIV Robot Animations */
+@keyframes robot-breathe {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-5px); }
+}
+
+@keyframes robot-wave {
+  0%, 100% { transform: rotate(0deg); }
+  20% { transform: rotate(-20deg); }
+  40% { transform: rotate(12deg); }
+  60% { transform: rotate(-14deg); }
+  80% { transform: rotate(8deg); }
+}
+
+@keyframes voice-bar {
+  0%, 100% { transform: scaleY(0.35); }
+  50% { transform: scaleY(1); }
+}
+
+@keyframes toast-in {
+  from { opacity: 0; transform: translate(-50%, 8px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+
+.robot-breathe {
+  animation: robot-breathe 4s ease-in-out infinite;
+}
+
+.robot-arm-wave {
+  transform-origin: 256px 214px;
+  animation: robot-wave 1.3s ease-in-out;
+}
+
+.voice-bar {
+  transform-origin: center;
+  animation: voice-bar 0.7s ease-in-out infinite;
+}
+
+.toast-animate {
+  animation: toast-in 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.robot-faceplate {
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.robot-open .robot-faceplate {
+  transform: translateY(-56px) scale(0.96);
+}
+
+.robot-inner-screen {
+  opacity: 0;
+  transition: opacity 0.25s ease 0.1s;
+}
+
+.robot-open .robot-inner-screen {
+  opacity: 1;
+}
+
+/* Morphing InputSwitch Animations */
+@keyframes morph-letter-in {
+  0% {
+    opacity: 0;
+    transform: perspective(260px) rotateX(80deg) translateY(8px);
+    filter: blur(3px);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(260px) rotateX(0deg) translateY(0);
+    filter: blur(0px);
+  }
+}
+
+@keyframes morph-icon-in {
+  0% {
+    opacity: 0;
+    transform: scale(0.8);
+    filter: blur(5px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+    filter: blur(0px);
+  }
+}
+
+.morph-letter {
+  display: inline-block;
+  will-change: transform, opacity, filter;
+  animation: morph-letter-in 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.morph-icon {
+  animation: morph-icon-in 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Hide scrollbars nicely for horizontal tab strips */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Respect reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .robot-breathe,
+  .robot-arm-wave,
+  .voice-bar,
+  .morph-letter,
+  .morph-icon {
+    animation: none;
+  }
+  .robot-faceplate,
+  .robot-inner-screen {
+    transition-duration: 0.01ms;
+  }
+}
