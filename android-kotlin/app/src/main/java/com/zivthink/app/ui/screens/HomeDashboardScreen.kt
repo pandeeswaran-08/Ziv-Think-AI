@@ -61,7 +61,28 @@ fun HomeDashboardScreen(
             IconButton(onClick = onOpenDrawer) {
                 Icon(Icons.Outlined.Menu, contentDescription = "Open menu", tint = colors.textPrimary)
             }
-            Text("Ziv Think", fontWeight = FontWeight.SemiBold, fontSize = 16.sp, color = colors.textPrimary)
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(28.dp)
+                        .clip(RoundedCornerShape(8.dp))
+                        .background(Color.White)
+                        .border(1.dp, colors.borderSubtle, RoundedCornerShape(8.dp))
+                        .padding(2.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Image(
+                        painter = painterResource(R.drawable.zt_logo),
+                        contentDescription = "Ziv Think",
+                        contentScale = ContentScale.Fit,
+                        modifier = Modifier.fillMaxSize(),
+                    )
+                }
+                Text("Ziv Think", fontWeight = FontWeight.SemiBold, fontSize = 16.sp, color = colors.textPrimary)
+            }
             IconButton(onClick = onOpenRobot) {
                 Icon(Icons.Outlined.SmartToy, contentDescription = "Open ZIV Robot", tint = colors.accent)
             }

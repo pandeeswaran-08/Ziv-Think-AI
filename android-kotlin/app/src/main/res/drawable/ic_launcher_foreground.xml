@@ -1,17 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="108dp"
-    android:height="108dp"
-    android:viewportWidth="108"
-    android:viewportHeight="108">
-    <!-- Sleek ZT monogram matching brand mark -->
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M27,39h29l-4,6H35l19,0L35,63h18l-4,6H22l4,-6l19,-18H23z" />
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M58,39h26l-4,6H72l-7,24h-7l7,-24H54z" />
-    <path
-        android:fillColor="#D4D8DF"
-        android:pathData="M28,74c18,7 48,-2 56,-22c4,-10 0,-18 -9,-21c9,4 11,13 6,22c-9,17 -35,24 -53,21z" />
-</vector>
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:drawable="@drawable/zt_logo"
+    android:inset="14%" />
