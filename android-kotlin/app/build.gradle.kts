@@ -23,9 +23,12 @@ android {
         versionName = "1.0.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        // Default points to the Android Emulator loopback to your host machine's Python FastAPI server.
-        // Change this to your LAN IP or deployed HTTPS URL for physical devices.
-        buildConfigField("String", "API_BASE_URL", "\"http://10.0.2.2:8000\"")
+        val configuredApiBaseUrl = (
+            (project.findProperty("ZIV_API_BASE_URL") as? String)
+                ?: localProps.getProperty("ZIV_API_BASE_URL")
+                ?: "https://ziv-think-ai.onrender.com"
+            ).trim().trimEnd('/').replace("\"", "\\\"")
+        buildConfigField("String", "API_BASE_URL", "\"$configuredApiBaseUrl\"")
         val configuredApiKey = (
             (project.findProperty("ZIV_API_KEY") as? String)
                 ?: localProps.getProperty("ZIV_API_KEY")
@@ -54,8 +57,8 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
-            // Replace with your production HTTPS Python API URL before shipping
-            buildConfigField("String", "API_BASE_URL", "\"https://api.zivthink.example.com\"")
+            // Production HTTPS Render backend URL
+            buildConfigField("String", "API_BASE_URL", "\"https://ziv-think-ai.onrender.com\"")
         }
     }
 

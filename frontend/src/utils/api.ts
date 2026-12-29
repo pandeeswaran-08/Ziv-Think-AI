@@ -1,6 +1,10 @@
 import type { AppSettings, AttachmentItem } from '../types';
 
-const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/+$/, '');
+const DEFAULT_PROD_API_BASE = 'https://ziv-think-ai.onrender.com';
+const API_BASE_URL = (
+  import.meta.env.VITE_API_BASE_URL ||
+  (import.meta.env.PROD ? DEFAULT_PROD_API_BASE : '')
+).replace(/\/+$/, '');
 
 function apiUrl(path: string): string {
   return `${API_BASE_URL}${path}`;
