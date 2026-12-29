@@ -11,6 +11,8 @@ import type {
 } from '../types';
 
 export const ZIV_LOGO_URL = '/zt_logo.jpg';
+export const CLOUD_LOGO_URL =
+  'https://raw.githubusercontent.com/pandeeswaran-08/Ziv-Think-AI/main/frontend/public/zt_logo.jpg';
 
 export const DEFAULT_PROFILE: UserProfile = {
   name: '',

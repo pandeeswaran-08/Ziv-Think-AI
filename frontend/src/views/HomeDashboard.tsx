@@ -1,7 +1,7 @@
 import { Compass, FileText, Languages, Menu, MessageSquare } from 'lucide-react';
+import { BrandLogo } from '../components/BrandLogo';
 import { PromptComposer } from '../components/PromptComposer';
 import { useApp } from '../context/AppContext';
-import { ZIV_LOGO_URL } from '../data/seedData';
 import type { AttachmentItem } from '../types';
 
 export function HomeDashboard() {
@@ -43,14 +43,7 @@ export function HomeDashboard() {
               <Menu className="w-5 h-5" />
             </button>
           )}
-          <div className="w-9 h-9 rounded-full overflow-hidden bg-white border border-app-border p-1 shrink-0 flex items-center justify-center">
-            <img
-              src={ZIV_LOGO_URL}
-              alt="Ziv Think"
-              referrerPolicy="no-referrer"
-              className="w-full h-full object-contain"
-            />
-          </div>
+          <BrandLogo className="w-9 h-9 rounded-full border border-app-border" />
           <span className="text-[15px] font-semibold text-app-text whitespace-nowrap">
             Ziv Think
           </span>

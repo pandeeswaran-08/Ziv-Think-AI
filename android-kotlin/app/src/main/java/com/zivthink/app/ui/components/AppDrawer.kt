@@ -66,16 +66,15 @@ fun ZivDrawerContent(
                     Box(
                         modifier = Modifier
                             .size(36.dp)
-                            .clip(RoundedCornerShape(10.dp))
+                            .clip(CircleShape)
                             .background(Color.White)
-                            .border(1.dp, colors.borderSubtle, RoundedCornerShape(10.dp))
-                            .padding(3.dp),
+                            .border(1.dp, colors.borderSubtle, CircleShape),
                         contentAlignment = Alignment.Center,
                     ) {
                         Image(
                             painter = painterResource(R.drawable.zt_logo),
                             contentDescription = "Ziv Think",
-                            contentScale = ContentScale.Fit,
+                            contentScale = ContentScale.Crop,
                             modifier = Modifier.fillMaxSize(),
                         )
                     }

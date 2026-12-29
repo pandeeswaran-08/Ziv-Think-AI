@@ -57,6 +57,9 @@ class AuthClient(
                         ?: obj?.get("msg")?.jsonPrimitive?.content
                         ?: obj?.get("error")?.jsonPrimitive?.content
                         ?: "Invalid email or password"
+                    if (res.code == 429 || err.contains("rate limit", ignoreCase = true)) {
+                        error("Too many login attempts. Please wait a minute and try again.")
+                    }
                     error(err)
                 }
                 val token = obj?.get("access_token")?.jsonPrimitive?.content
@@ -97,6 +100,9 @@ class AuthClient(
                         ?: obj?.get("msg")?.jsonPrimitive?.content
                         ?: obj?.get("error")?.jsonPrimitive?.content
                         ?: "Unable to create account"
+                    if (res.code == 429 || err.contains("rate limit", ignoreCase = true)) {
+                        error("Email signup rate limit reached. Try Sign in if your account exists, or turn off Confirm Email in Auth settings.")
+                    }
                     error(err)
                 }
                 val token = obj?.get("access_token")?.jsonPrimitive?.content

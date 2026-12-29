@@ -1,6 +1,7 @@
 package com.zivthink.app.ui.screens
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -8,6 +9,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.VolumeUp
@@ -17,12 +19,16 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.zivthink.app.R
 import com.zivthink.app.data.local.SeedData
 import com.zivthink.app.data.model.ChatMessage
 import com.zivthink.app.data.model.ToolOption
@@ -273,103 +279,148 @@ private fun ChatMessageBubble(
             }
         }
     } else {
-        Column(modifier = Modifier.fillMaxWidth(), horizontalAlignment = Alignment.Start) {
-            if (message.thinkingSteps.isNotEmpty() || message.thinkingDurationSec != null) {
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(18.dp),
+            color = colors.surface,
+            border = androidx.compose.foundation.BorderStroke(1.dp, colors.borderSubtle),
+        ) {
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
+                horizontalAlignment = Alignment.Start,
+            ) {
                 Row(
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(10.dp))
-                        .clickable { showThoughts = !showThoughts }
-                        .padding(vertical = 4.dp, horizontal = 4.dp),
                     verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.padding(bottom = 8.dp),
                 ) {
-                    Icon(
-                        imageVector = Icons.Outlined.Psychology,
-                        contentDescription = null,
-                        tint = colors.accent,
-                        modifier = Modifier.size(16.dp),
-                    )
-                    Spacer(Modifier.width(6.dp))
-                    Text(
-                        text = if (message.thinkingDurationSec != null) {
-                            "Thought for ${message.thinkingDurationSec}s"
-                        } else {
-                            "Thinking process"
-                        },
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.Medium,
-                        color = colors.textSecondary,
-                    )
-                    Icon(
-                        imageVector = if (showThoughts) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore,
-                        contentDescription = null,
-                        tint = colors.textSecondary,
-                        modifier = Modifier.size(16.dp),
-                    )
-                }
-                AnimatedVisibility(visible = showThoughts) {
-                    Column(
+                    Box(
                         modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(start = 10.dp, bottom = 8.dp)
-                            .border(1.dp, colors.borderSubtle, RoundedCornerShape(12.dp))
-                            .background(colors.surface, RoundedCornerShape(12.dp))
-                            .padding(10.dp),
-                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                            .size(24.dp)
+                            .clip(CircleShape)
+                            .background(Color.White)
+                            .border(1.dp, colors.borderSubtle, CircleShape),
+                        contentAlignment = Alignment.Center,
                     ) {
-                        message.thinkingSteps.forEach { step ->
-                            Text(
-                                text = listOfNotNull(step.label, step.targetFileName, step.detail, step.duration)
-                                    .joinToString(" · "),
-                                fontSize = 12.sp,
-                                color = colors.textSecondary,
-                            )
+                        Image(
+                            painter = painterResource(R.drawable.zt_logo),
+                            contentDescription = null,
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier.fillMaxSize(),
+                        )
+                    }
+                    Text(
+                        text = "Ziv Think",
+                        fontSize = 12.5.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = colors.textPrimary,
+                    )
+                    if (message.timestamp.isNotBlank()) {
+                        Text(
+                            text = "· ${message.timestamp}",
+                            fontSize = 11.sp,
+                            color = colors.textSecondary,
+                        )
+                    }
+                }
+
+                if (message.thinkingSteps.isNotEmpty() || message.thinkingDurationSec != null) {
+                    Row(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(10.dp))
+                            .clickable { showThoughts = !showThoughts }
+                            .padding(vertical = 4.dp, horizontal = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.Psychology,
+                            contentDescription = null,
+                            tint = colors.accent,
+                            modifier = Modifier.size(16.dp),
+                        )
+                        Spacer(Modifier.width(6.dp))
+                        Text(
+                            text = if (message.thinkingDurationSec != null) {
+                                "Thought for ${message.thinkingDurationSec}s"
+                            } else {
+                                "Thinking process"
+                            },
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Medium,
+                            color = colors.textSecondary,
+                        )
+                        Icon(
+                            imageVector = if (showThoughts) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore,
+                            contentDescription = null,
+                            tint = colors.textSecondary,
+                            modifier = Modifier.size(16.dp),
+                        )
+                    }
+                    AnimatedVisibility(visible = showThoughts) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(start = 6.dp, bottom = 8.dp)
+                                .border(1.dp, colors.borderSubtle, RoundedCornerShape(12.dp))
+                                .background(colors.surfaceMuted, RoundedCornerShape(12.dp))
+                                .padding(10.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp),
+                        ) {
+                            message.thinkingSteps.forEach { step ->
+                                Text(
+                                    text = listOfNotNull(step.label, step.targetFileName, step.detail, step.duration)
+                                        .joinToString(" · "),
+                                    fontSize = 12.sp,
+                                    color = colors.textSecondary,
+                                )
+                            }
                         }
                     }
                 }
-            }
 
-            if (message.isStreaming && message.content.isEmpty()) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp, color = colors.accent)
-                    Text("Thinking...", fontSize = 14.sp, color = colors.textSecondary)
+                if (message.isStreaming && message.content.isEmpty()) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp, color = colors.accent)
+                        Text("Thinking...", fontSize = 14.sp, color = colors.textSecondary)
+                    }
+                } else {
+                    MarkdownResponseText(
+                        content = message.content,
+                        isError = message.isError,
+                    )
                 }
-            } else {
-                MarkdownResponseText(
-                    content = message.content,
-                    isError = message.isError,
-                )
-            }
 
-            if (!message.isStreaming && message.content.isNotBlank()) {
-                Row(
-                    modifier = Modifier.padding(top = 6.dp),
-                    horizontalArrangement = Arrangement.spacedBy(2.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    IconButton(onClick = onCopy, modifier = Modifier.size(48.dp)) {
-                        Icon(Icons.Outlined.ContentCopy, "Copy", tint = colors.textSecondary, modifier = Modifier.size(18.dp))
-                    }
-                    IconButton(onClick = onSpeak, modifier = Modifier.size(48.dp)) {
-                        Icon(Icons.AutoMirrored.Outlined.VolumeUp, "Read aloud", tint = colors.textSecondary, modifier = Modifier.size(18.dp))
-                    }
-                    IconButton(onClick = onThumbsUp, modifier = Modifier.size(48.dp)) {
-                        Icon(
-                            Icons.Outlined.ThumbUp,
-                            "Helpful",
-                            tint = if (message.feedback == "up") colors.accent else colors.textSecondary,
-                            modifier = Modifier.size(18.dp),
-                        )
-                    }
-                    IconButton(onClick = onThumbsDown, modifier = Modifier.size(48.dp)) {
-                        Icon(
-                            Icons.Outlined.ThumbDown,
-                            "Needs improvement",
-                            tint = if (message.feedback == "down") MaterialTheme.colorScheme.error else colors.textSecondary,
-                            modifier = Modifier.size(18.dp),
-                        )
-                    }
-                    IconButton(onClick = onRegenerate, modifier = Modifier.size(48.dp)) {
-                        Icon(Icons.Outlined.Refresh, "Regenerate", tint = colors.textSecondary, modifier = Modifier.size(18.dp))
+                if (!message.isStreaming && message.content.isNotBlank()) {
+                    Row(
+                        modifier = Modifier.padding(top = 8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(2.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        IconButton(onClick = onCopy, modifier = Modifier.size(40.dp)) {
+                            Icon(Icons.Outlined.ContentCopy, "Copy", tint = colors.textSecondary, modifier = Modifier.size(17.dp))
+                        }
+                        IconButton(onClick = onSpeak, modifier = Modifier.size(40.dp)) {
+                            Icon(Icons.AutoMirrored.Outlined.VolumeUp, "Read aloud", tint = colors.textSecondary, modifier = Modifier.size(17.dp))
+                        }
+                        IconButton(onClick = onThumbsUp, modifier = Modifier.size(40.dp)) {
+                            Icon(
+                                Icons.Outlined.ThumbUp,
+                                "Helpful",
+                                tint = if (message.feedback == "up") colors.accent else colors.textSecondary,
+                                modifier = Modifier.size(17.dp),
+                            )
+                        }
+                        IconButton(onClick = onThumbsDown, modifier = Modifier.size(40.dp)) {
+                            Icon(
+                                Icons.Outlined.ThumbDown,
+                                "Needs improvement",
+                                tint = if (message.feedback == "down") MaterialTheme.colorScheme.error else colors.textSecondary,
+                                modifier = Modifier.size(17.dp),
+                            )
+                        }
+                        IconButton(onClick = onRegenerate, modifier = Modifier.size(40.dp)) {
+                            Icon(Icons.Outlined.Refresh, "Regenerate", tint = colors.textSecondary, modifier = Modifier.size(17.dp))
+                        }
                     }
                 }
             }

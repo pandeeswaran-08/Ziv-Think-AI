@@ -63,7 +63,11 @@ export async function signInWithEmail(email: string, password: string): Promise<
 
   const data = (await res.json().catch(() => ({}))) as AuthResponsePayload;
   if (!res.ok || !data.access_token || !data.user?.email) {
-    throw new Error(data.error_description || data.msg || data.error || 'Invalid email or password.');
+    const rawMsg = data.error_description || data.msg || data.error || 'Invalid email or password.';
+    if (res.status === 429 || rawMsg.toLowerCase().includes('rate limit')) {
+      throw new Error('Too many login attempts. Please wait a minute and try again.');
+    }
+    throw new Error(rawMsg);
   }
 
   const metaName = data.user.user_metadata?.full_name || data.user.user_metadata?.name;
@@ -100,7 +104,13 @@ export async function signUpWithEmail(
 
   const data = (await res.json().catch(() => ({}))) as AuthResponsePayload;
   if (!res.ok) {
-    throw new Error(data.error_description || data.msg || data.error || 'Unable to create account.');
+    const rawMsg = data.error_description || data.msg || data.error || 'Unable to create account.';
+    if (res.status === 429 || rawMsg.toLowerCase().includes('rate limit')) {
+      throw new Error(
+        'Email signup rate limit reached. Try Sign in if your account already exists, or disable Confirm Email in your Auth provider settings.'
+      );
+    }
+    throw new Error(rawMsg);
   }
 
   if (data.access_token && data.user?.email) {

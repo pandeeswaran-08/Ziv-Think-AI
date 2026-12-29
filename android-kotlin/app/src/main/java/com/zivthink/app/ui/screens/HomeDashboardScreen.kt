@@ -67,17 +67,16 @@ fun HomeDashboardScreen(
             ) {
                 Box(
                     modifier = Modifier
-                        .size(28.dp)
-                        .clip(RoundedCornerShape(8.dp))
+                        .size(30.dp)
+                        .clip(CircleShape)
                         .background(Color.White)
-                        .border(1.dp, colors.borderSubtle, RoundedCornerShape(8.dp))
-                        .padding(2.dp),
+                        .border(1.dp, colors.borderSubtle, CircleShape),
                     contentAlignment = Alignment.Center,
                 ) {
                     Image(
                         painter = painterResource(R.drawable.zt_logo),
                         contentDescription = "Ziv Think",
-                        contentScale = ContentScale.Fit,
+                        contentScale = ContentScale.Crop,
                         modifier = Modifier.fillMaxSize(),
                     )
                 }
@@ -98,17 +97,16 @@ fun HomeDashboardScreen(
         ) {
             Box(
                 modifier = Modifier
-                    .size(64.dp)
-                    .clip(RoundedCornerShape(18.dp))
+                    .size(72.dp)
+                    .clip(CircleShape)
                     .background(Color.White)
-                    .border(1.dp, colors.borderSubtle, RoundedCornerShape(18.dp))
-                    .padding(5.dp),
+                    .border(1.dp, colors.borderSubtle, CircleShape),
                 contentAlignment = Alignment.Center,
             ) {
                 Image(
                     painter = painterResource(R.drawable.zt_logo),
                     contentDescription = "Ziv Think",
-                    contentScale = ContentScale.Fit,
+                    contentScale = ContentScale.Crop,
                     modifier = Modifier.fillMaxSize(),
                 )
             }

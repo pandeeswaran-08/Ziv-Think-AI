@@ -100,5 +100,9 @@ def build_system_instruction(req: ChatStreamRequest) -> str:
         parts.append(
             "This reply will be read aloud by a voice assistant. Keep it warm, conversational, concise (2-4 sentences), and avoid markdown tables or heavy symbols."
         )
+    else:
+        parts.append(
+            "Format your response cleanly in Markdown: open with a brief 1-2 sentence summary, use short section headings (##), place every bullet (-) or numbered step (1.) on its own line with a blank line between sections, and use fenced code blocks for code."
+        )
 
     return " ".join(parts)

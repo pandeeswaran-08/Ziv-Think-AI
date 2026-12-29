@@ -16,8 +16,8 @@ import {
   UserCircle,
   X,
 } from 'lucide-react';
+import { BrandLogo } from '../components/BrandLogo';
 import { useApp } from '../context/AppContext';
-import { ZIV_LOGO_URL } from '../data/seedData';
 import type { AppView } from '../types';
 
 export function Sidebar() {
@@ -121,11 +121,7 @@ export function Sidebar() {
             }}
             className="flex flex-1 min-w-0 items-center gap-2 rounded-lg px-2 py-1.5 text-left hover:bg-app-secondary transition-colors"
           >
-            <img
-              src={ZIV_LOGO_URL}
-              alt="Ziv Think"
-              className="w-6 h-6 rounded-md object-contain bg-white border border-app-border p-0.5 shrink-0"
-            />
+            <BrandLogo className="w-7 h-7 rounded-lg border border-app-border" />
             <span className="text-[14px] font-semibold text-app-text truncate">
               Ziv Think
             </span>

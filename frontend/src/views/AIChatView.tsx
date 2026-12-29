@@ -17,6 +17,7 @@ import {
   Volume2,
   X,
 } from 'lucide-react';
+import { BrandLogo } from '../components/BrandLogo';
 import { MarkdownText } from '../components/MarkdownText';
 import { PromptComposer } from '../components/PromptComposer';
 import { useApp } from '../context/AppContext';
@@ -732,7 +733,18 @@ export function AIChatView() {
               }
 
               return (
-                <article key={msg.id} className="flex flex-col gap-2.5">
+                <article
+                  key={msg.id}
+                  className="rounded-2xl bg-app-surface border border-app-border px-4 py-3.5 flex flex-col gap-2.5 shadow-2xs"
+                >
+                  <div className="flex items-center gap-2">
+                    <BrandLogo className="w-6 h-6 rounded-full border border-app-border" />
+                    <span className="text-[12.5px] font-semibold text-app-text">Ziv Think</span>
+                    {msg.timestamp && (
+                      <span className="text-[11px] text-app-muted">· {msg.timestamp}</span>
+                    )}
+                  </div>
+
                   {msg.thinkingSteps && msg.thinkingSteps.length > 0 && (
                     <ThinkingRailTree
                       steps={msg.thinkingSteps}

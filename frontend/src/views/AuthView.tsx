@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Eye, EyeOff, Loader2, Lock, Mail, User } from 'lucide-react';
+import { BrandLogo } from '../components/BrandLogo';
 import { useApp } from '../context/AppContext';
-import { ZIV_LOGO_URL } from '../data/seedData';
 
 export function AuthView() {
   const { signIn, signUp } = useApp();
@@ -51,13 +51,7 @@ export function AuthView() {
     <div className="min-h-screen w-full bg-app-bg text-app-text flex items-center justify-center px-4 py-8">
       <div className="w-full max-w-md rounded-3xl bg-app-surface border border-app-border p-7 sm:p-8 shadow-sm flex flex-col gap-6">
         <div className="flex flex-col items-center text-center gap-3">
-          <div className="w-16 h-16 rounded-2xl overflow-hidden bg-white border border-app-border p-1.5 flex items-center justify-center shadow-xs">
-            <img
-              src={ZIV_LOGO_URL}
-              alt="Ziv Think"
-              className="w-full h-full object-contain"
-            />
-          </div>
+          <BrandLogo className="w-16 h-16 rounded-2xl border border-app-border shadow-xs" />
           <div>
             <h1 className="text-[22px] font-bold tracking-tight text-app-text">
               {mode === 'signin' ? 'Sign in to Ziv Think' : 'Create your Ziv Think account'}
