@@ -1,0 +1,15 @@
+{
+  "name": "ziv-think",
+  "private": true,
+  "version": "2.0.0",
+  "scripts": {
+    "install:frontend": "npm --prefix frontend install",
+    "dev:frontend": "npm --prefix frontend run dev",
+    "build:frontend": "npm --prefix frontend run build",
+    "lint:frontend": "npm --prefix frontend run lint",
+    "dev:backend": "backend-python\\.venv\\Scripts\\python.exe -m uvicorn main:app --app-dir backend-python --host 0.0.0.0 --port 8000 --reload",
+    "start:backend": "backend-python\\.venv\\Scripts\\python.exe -m uvicorn main:app --app-dir backend-python --host 0.0.0.0 --port 8000",
+    "dev:db": "backend-python\\.venv\\Scripts\\python.exe -m uvicorn main:app --app-dir vector-db --host 0.0.0.0 --port 8001 --reload",
+    "start:db": "backend-python\\.venv\\Scripts\\python.exe -m uvicorn main:app --app-dir vector-db --host 0.0.0.0 --port 8001"
+  }
+}
